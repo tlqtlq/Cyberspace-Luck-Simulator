@@ -212,12 +212,12 @@
             height: 9%;
         }
         #settings-menu-close {
-            background-image: url('assets/settings_UI.png');
+            background-image: url('assets/settingsUI.png');
             background-size: 1250% 1111.11%;
             background-position: 98.37% 1.1%;
         }
         #settings-open-rarity {
-            background-image: url('assets/settings_UI.png');
+            background-image: url('assets/settingsUI.png');
             background-size: 105.263% 909.091%;
             background-position: 50% 14.05%;
         }
@@ -596,13 +596,6 @@
             background: #000;
             cursor: pointer;
         }
-        .aura-video-tile.new-aura {
-            animation: aura-new-flash 900ms ease-in-out infinite;
-        }
-        @keyframes aura-new-flash {
-            0%, 100% { opacity: 0.4; filter: brightness(0.55); }
-            50% { opacity: 1; filter: brightness(1.15); }
-        }
         .aura-video-tile:focus-visible {
             outline: 2px solid #fff;
             outline-offset: -2px;
@@ -713,10 +706,6 @@
             color: #ffffff; font-family: 'JetBrains Mono', monospace; outline: none; width: 100%;
         }
         .hud-label { font-family: 'Inter', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
-        .glitch-flash { animation: flash 0.15s ease-out; }
-        .trans-flash { animation: flash-yellow 0.15s ease-out; }
-        @keyframes flash { 0% { background: #00f2ff; opacity: 0.3; } 100% { background: transparent; opacity: 0; } }
-        @keyframes flash-yellow { 0% { background: #ffffaa; opacity: 0.4; } 100% { background: transparent; opacity: 0; } }
         input[type=range] { 
             -webkit-appearance: none; 
             background: transparent; 
@@ -908,7 +897,7 @@
     </div>
     <div id="settings-overlay" aria-hidden="true">
         <section id="settings-menu-dialog" class="settings-dialog settings-menu-dialog" role="dialog" aria-modal="false" aria-labelledby="settings-menu-label">
-            <img src="assets/settings_UI.png" alt="">
+            <img src="assets/settingsUI.png" alt="">
             <h2 id="settings-menu-label" class="sr-only">Menu</h2>
             <button id="settings-menu-close" class="settings-hotspot" type="button" aria-label="Close settings menu"></button>
             <button id="settings-open-rarity" class="settings-hotspot" type="button" aria-label="Settings"></button>
@@ -1006,8 +995,6 @@
     <video id="illusionary-video-source" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video id="meta-video-source" muted loop playsinline preload="none" aria-hidden="true"></video>
 
-    <div id="flash" class="fixed inset-0 pointer-events-none z-[60]"></div>
-    
     <div class="cyber-grid-container" id="grid-container">
         <img src="https://files.catbox.moe/9j8mnh.jpg" class="bg-image" alt="background">
         <div class="glass-overlay"></div>
@@ -1328,7 +1315,7 @@
                 return;
             }
 
-            runSim(rollCount, item.type, false);
+            runSim(rollCount, false);
             if (Number.isFinite(item.count)) item.count -= amount;
             updatePotionInventory();
         }
@@ -1422,7 +1409,6 @@
         function createAuraVideoTile(auraType, auraIndex) {
             const canvas = document.createElement('canvas');
             canvas.className = 'aura-video-tile';
-            canvas.classList.add('new-aura');
             canvas.dataset.auraType = auraType;
             canvas.dataset.auraIndex = String(auraIndex);
             canvas.setAttribute('role', 'button');
@@ -1459,7 +1445,6 @@
             const records = isMeta ? metaAuraRecords : illusionaryAuraRecords;
             const record = records[Number(canvas.dataset.auraIndex)];
             if (!record) return;
-            canvas.classList.remove('new-aura');
             illusionaryVideoGrid.querySelectorAll('.aura-video-tile').forEach(tile => {
                 tile.setAttribute('aria-pressed', String(tile === canvas));
             });
@@ -1562,6 +1547,7 @@
                     closeInventory(otherPanel);
                 }
             });
+            if (settingsOverlay.classList.contains('open')) closeSettings();
             panel.overlay.classList.add('open');
             panel.overlay.setAttribute('aria-hidden', 'false');
             panel.toggle.setAttribute('aria-expanded', 'true');
@@ -1915,11 +1901,6 @@
                 illusionarySFX.play().catch(error => console.warn('Aura sound effect playback failed:', error));
             }
             
-            const flash = document.getElementById('flash');
-            flash.classList.remove('glitch-flash', 'trans-flash');
-            void flash.offsetWidth;
-            flash.classList.add('glitch-flash');
-            
             if (rareTimeout) clearTimeout(rareTimeout);
             rareTimeout = setTimeout(() => {
                 if (isShowingRare) {
@@ -1946,7 +1927,7 @@
             return Math.max(0, Math.floor(z0 * stdDev + lambda));
         }
 
-        function runSim(rawCount, potionType = null, autoOpenAuraInventory = true) {
+        function runSim(rawCount, autoOpenAuraInventory = true) {
             if (isCinematicPlaying) return;
             let count = applyPoleBonus(rawCount);
             const batchId = ++nextAuraBatchId;
@@ -2020,11 +2001,6 @@
                     cutsceneEvents.forEach(event => queueAura(event.type, event.rollNumber, batchId));
                 } else if (topAura) {
                     queueAura(topAura, topAuraRoll, batchId);
-                } else {
-                    const flash = document.getElementById('flash');
-                    flash.classList.remove('glitch-flash', 'trans-flash');
-                    void flash.offsetWidth;
-                    flash.classList.add(potionType === 'trans' ? 'trans-flash' : 'glitch-flash');
                 }
             } else {
                 rolls++;
@@ -2053,15 +2029,7 @@
                     if (auraType) {
                         queueAura(auraType, rolls, batchId);
                     }
-                } else {
-                    updateUI();
-                    if (!isAutoRolling) {
-                        const flash = document.getElementById('flash');
-                        flash.classList.remove('glitch-flash', 'trans-flash');
-                        void flash.offsetWidth;
-                        flash.classList.add('glitch-flash');
-                    }
-                }
+                } else updateUI();
             }
         }
 
