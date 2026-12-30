@@ -44,7 +44,7 @@
         }
         video::-webkit-media-controls { display: none !important; }
         #orientation-guard {
-            position: fixed; inset: 0; background: #000; z-index: 1000;
+            position: fixed; inset: 0; background: #000; z-index: 1300;
             display: none; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; padding: 20px;
         }
@@ -84,23 +84,13 @@
         }
         #cinematic-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: black; z-index: 500; display: none; opacity: 0;
+            background: black; z-index: 1200; display: none; opacity: 0;
             transition: opacity 0.4s ease-in-out; cursor: default;
             overflow: hidden;
         }
-        /* Fade-to-pitch-black used before the secret MONARCH : POSEIDON cutscene */
-        #fade-black {
-            position: fixed; inset: 0; background: #000; z-index: 520;
-            opacity: 0; pointer-events: none; display: none;
-        }
-        #fade-black.fading {
-            display: block; pointer-events: auto;
-            opacity: 1; transition: opacity 1.5s linear;
-        }
         #cinematic-video {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            min-width: 100%; min-height: 100%; width: auto; height: auto;
-            object-fit: cover; background-color: black; pointer-events: none;
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: contain; background-color: black; pointer-events: none;
         }
         #skip-hint {
             position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%);
@@ -115,6 +105,518 @@
             background: rgba(255,255,255,0.15);
             border-color: white;
             box-shadow: 0 0 30px rgba(255,255,255,0.2);
+        }
+        #inventory-button-stack {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            left: clamp(6px, 0.75vw, 14px);
+            z-index: 1101;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(4px, 0.5vh, 6px);
+        }
+        body.simulator-active #inventory-button-stack {
+            display: flex;
+        }
+        .inventory-toggle {
+            width: clamp(48px, 5vw, 72px);
+            height: clamp(48px, 5vw, 72px);
+            box-sizing: border-box;
+            flex: none;
+            padding: 0;
+            border: 0;
+            background: #000;
+            cursor: pointer;
+        }
+        .inventory-toggle img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .inventory-toggle:hover {
+            filter: drop-shadow(0 0 10px rgba(0, 242, 255, 0.6));
+        }
+        .inventory-toggle:focus-visible,
+        .inventory-close:focus-visible {
+            outline: 2px solid #00f2ff;
+            outline-offset: 3px;
+        }
+        #settings-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1103;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 4vh 4vw;
+            background: rgba(0, 0, 0, 0.55);
+        }
+        #settings-overlay.open {
+            display: flex;
+        }
+        .settings-dialog {
+            position: relative;
+            flex: none;
+            background: #000;
+        }
+        .settings-menu-dialog {
+            width: min(70vw, 55vh);
+            aspect-ratio: 650 / 610;
+        }
+        .settings-rarity-dialog {
+            width: min(72vw, 90vh);
+            aspect-ratio: 1110 / 614;
+        }
+        .settings-dialog > img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .settings-hotspot {
+            position: absolute;
+            padding: 0;
+            border: 0;
+            background-color: #000;
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+        .settings-hotspot:focus-visible,
+        #cutscene-skip-rarity:focus-visible {
+            outline: 2px solid #00f2ff;
+            outline-offset: 2px;
+        }
+        #cutscene-skip-rarity:focus-visible {
+            outline-color: rgba(255, 255, 255, 0.85);
+            outline-offset: -2px;
+        }
+        #cutscene-skip-rarity::-webkit-inner-spin-button,
+        #cutscene-skip-rarity::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        #cutscene-skip-rarity {
+            -moz-appearance: textfield;
+        }
+        #settings-menu-close {
+            top: 1%;
+            right: 1.5%;
+            width: 8%;
+            height: 9%;
+        }
+        #settings-open-rarity {
+            top: 12.5%;
+            left: 2.5%;
+            width: 95%;
+            height: 11%;
+        }
+        #settings-rarity-close {
+            top: 1%;
+            right: 0.7%;
+            width: 7%;
+            height: 9%;
+        }
+        #settings-menu-close {
+            background-image: url('assets/settings_UI.png');
+            background-size: 1250% 1111.11%;
+            background-position: 98.37% 1.1%;
+        }
+        #settings-open-rarity {
+            background-image: url('assets/settings_UI.png');
+            background-size: 105.263% 909.091%;
+            background-position: 50% 14.05%;
+        }
+        #settings-rarity-close {
+            background-image: url('assets/settings.png');
+            background-size: 1428.57% 1111.11%;
+            background-position: 99.25% 1.1%;
+        }
+        #cutscene-skip-rarity {
+            position: absolute;
+            top: 24.5%;
+            left: 48.7%;
+            width: 48.5%;
+            height: 8.7%;
+            box-sizing: border-box;
+            padding: 0 8px;
+            border: 0;
+            background: #000;
+            color: white;
+            font: 700 clamp(16px, 2vw, 28px)/1 'Sarpanch', sans-serif;
+            text-align: center;
+        }
+        #inventory-overlay,
+        #potion-inventory-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1102;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 4vh 4vw;
+            pointer-events: none;
+        }
+        #inventory-overlay.open,
+        #potion-inventory-overlay.open {
+            display: flex;
+        }
+        .inventory-frame {
+            position: relative;
+            width: min(68vw, 123.8vh);
+            background: #000;
+            pointer-events: auto;
+        }
+        .aura-inventory-frame {
+            aspect-ratio: 2220 / 1220;
+        }
+        .aura-inventory-frame > .aura-inventory-title,
+        .aura-inventory-frame > .meta-aura-title {
+            position: absolute;
+            z-index: 2;
+            top: 13.3%;
+            height: auto;
+            display: none;
+            pointer-events: none;
+        }
+        .aura-inventory-frame > .aura-inventory-title {
+            left: 5.15%;
+            width: 20%;
+        }
+        .aura-inventory-frame > .meta-aura-title {
+            top: 12.2%;
+            left: -0.6%;
+            width: 30%;
+        }
+        .aura-inventory-frame > .aura-inventory-title.selected,
+        .aura-inventory-frame > .meta-aura-title.selected {
+            display: block;
+        }
+        .aura-inventory-frame > .aura-inventory-info {
+            position: absolute;
+            z-index: 2;
+            top: 39.5%;
+            left: 1.6%;
+            width: 28.2%;
+            display: none;
+            color: #fff;
+            font: 400 clamp(8px, 0.83vw, 16px)/2 'Roboto', sans-serif;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .aura-inventory-frame > .aura-inventory-info.selected {
+            display: block;
+        }
+        .aura-inventory-info p {
+            margin: 0;
+        }
+        .potion-inventory-frame {
+            aspect-ratio: 1074 / 598;
+        }
+        .potion-inventory-frame.gears-active > #potion-inventory-background {
+            object-fit: fill;
+        }
+        .inventory-frame > img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .potion-preview-video {
+            position: absolute;
+            z-index: 1;
+            top: 13%;
+            left: 3%;
+            width: 24.4%;
+            height: 36.3%;
+            display: none;
+            object-fit: cover;
+            background: #000;
+            border: 0;
+            outline: 0;
+            box-shadow: none;
+        }
+        .potion-preview-video.active {
+            display: block;
+        }
+        .inventory-close {
+            position: absolute;
+            z-index: 3;
+            top: 1%;
+            right: 0.5%;
+            width: 4.5%;
+            height: 8%;
+            padding: 0;
+            border: 0;
+            background-color: #000;
+            background-repeat: no-repeat;
+            background-size: 2222.22% 1250%;
+            background-position: 99.48% 1.09%;
+            cursor: pointer;
+        }
+        .aura-inventory-frame > .inventory-close {
+            background-image: url('assets/aurainventory_ui.png');
+        }
+        .potion-inventory-frame > .inventory-close {
+            background-image: url('assets/potion_ui.png');
+        }
+        .potion-inventory-frame.gears-active > .inventory-close {
+            background-image: url('assets/plcinv.png');
+        }
+        #illusionary-video-grid {
+            position: absolute;
+            z-index: 1;
+            top: 20.5%;
+            left: 30.4%;
+            width: 69.3%;
+            height: 78.5%;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            align-content: start;
+            gap: 1px;
+            overflow-y: auto;
+            padding: 2%;
+        }
+        #potion-item-grid {
+            position: absolute;
+            z-index: 1;
+            top: 20.5%;
+            left: 30.5%;
+            width: 68.8%;
+            height: 78.5%;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            align-content: start;
+            column-gap: 1.7%;
+            row-gap: 2%;
+            overflow-y: auto;
+            padding: 5% 3.5% 2%;
+        }
+        #illusionary-video-grid,
+        #potion-item-grid {
+            scrollbar-color: rgba(220, 224, 230, 0.82) rgba(0, 8, 20, 0.7);
+            scrollbar-width: thin;
+        }
+        #illusionary-video-grid::-webkit-scrollbar,
+        #potion-item-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #illusionary-video-grid::-webkit-scrollbar-track,
+        #potion-item-grid::-webkit-scrollbar-track {
+            border-radius: 999px;
+            background: rgba(0, 8, 20, 0.7);
+        }
+        #illusionary-video-grid::-webkit-scrollbar-thumb,
+        #potion-item-grid::-webkit-scrollbar-thumb {
+            min-height: 24px;
+            border: 2px solid rgba(0, 8, 20, 0.7);
+            border-radius: 999px;
+            background: rgba(220, 224, 230, 0.82);
+        }
+        .potion-category-tab {
+            position: absolute;
+            z-index: 2;
+            top: 9.1%;
+            height: 5.2%;
+            padding: 0;
+            border: 0;
+            background-color: #000;
+            background-image: url('assets/potion_ui.png');
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+        #potion-gears-tab {
+            left: 30.5%;
+            width: 34%;
+            background-size: 294.118% 1923.077%;
+            background-position: 46.21% 9.6%;
+        }
+        #potion-items-tab {
+            left: 65.1%;
+            width: 34.2%;
+            background-size: 292.398% 1923.077%;
+            background-position: 98.94% 9.6%;
+        }
+        .potion-inventory-frame.gears-active .potion-category-tab {
+            background-image: url('assets/plcinv.png');
+        }
+        .potion-category-tab[aria-pressed="true"] {
+            box-shadow: inset 0 -2px 0 rgba(0, 242, 255, 0.7);
+        }
+        .potion-category-tab:hover {
+            filter: brightness(1.12);
+        }
+        .potion-category-tab:focus-visible {
+            outline: 2px solid #00f2ff;
+            outline-offset: -2px;
+        }
+        #potion-item-grid img {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .potion-item {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            padding: 0;
+            border: 0;
+            background: #000;
+            cursor: pointer;
+        }
+        .potion-item[aria-pressed="true"] {
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.45));
+        }
+        .potion-item:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+        #potion-use-amount,
+        #potion-use-button {
+            position: absolute;
+            z-index: 2;
+            top: 55%;
+            height: 6%;
+            padding: 0;
+            border: 0;
+            background: #000;
+            color: #fff;
+        }
+        #potion-use-amount {
+            left: 4.2%;
+            width: 10.2%;
+            text-align: center;
+            font: 700 clamp(12px, 1.8vw, 24px)/1 'Roboto Mono', monospace;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+        #potion-use-amount::-webkit-inner-spin-button,
+        #potion-use-amount::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        #potion-use-button {
+            left: 16.1%;
+            width: 10.2%;
+            cursor: pointer;
+            font: 900 clamp(9px, 1.5vw, 20px)/1 'Orbitron', sans-serif;
+        }
+        #potion-use-amount:focus-visible,
+        #potion-use-button:focus-visible {
+            outline: 2px solid #00f2ff;
+            outline-offset: 1px;
+        }
+        #potion-use-button:disabled {
+            color: rgba(255, 255, 255, 0.35);
+            cursor: not-allowed;
+        }
+        #potion-description {
+            position: absolute;
+            z-index: 2;
+            top: 62.5%;
+            left: 1.4%;
+            width: 28.6%;
+            height: 34%;
+            box-sizing: border-box;
+            overflow-y: auto;
+            padding: 0.8%;
+            background: rgba(0, 0, 0, 0.98);
+            color: #fff;
+            font: 700 clamp(8px, 1.2vw, 16px)/1.4 'Roboto', sans-serif;
+            white-space: pre-wrap;
+        }
+        .potion-inventory-frame.gears-active #potion-preview-video,
+        .potion-inventory-frame.gears-active #potion-use-amount,
+        .potion-inventory-frame.gears-active #potion-use-button,
+        .potion-inventory-frame.gears-active #potion-description {
+            display: none !important;
+        }
+        .potion-gear-control {
+            position: absolute;
+            z-index: 3;
+            display: none;
+            padding: 0;
+            border: 0;
+            background-color: #000;
+            background-image: url('assets/plcinv.png');
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+        .potion-inventory-frame.gears-active .potion-gear-control {
+            display: block;
+        }
+        #plc-gear-item {
+            left: 34%;
+            top: 62.4%;
+            width: 9.3%;
+            height: 16.8%;
+            background-size: 1075.27% 595.238%;
+            background-position: 37.49% 75%;
+        }
+        #plc-gear-item[aria-pressed="true"] {
+            outline: 2px solid rgba(255, 255, 255, 0.9);
+            outline-offset: -2px;
+        }
+        #plc-gear-slot {
+            z-index: 4;
+            left: 20%;
+            top: 29.5%;
+            width: 7%;
+            height: 12.9%;
+            background-size: 1428.571% 775.194%;
+            background-position: 21.505% 33.87%;
+        }
+        #plc-gear-slot:hover {
+            filter: brightness(1.2);
+        }
+        #plc-gear-slot:focus-visible,
+        #plc-gear-item:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: -2px;
+        }
+        #plc-equipped-display {
+            position: absolute;
+            z-index: 3;
+            top: 29.5%;
+            left: 20%;
+            width: 7%;
+            height: 12.9%;
+            display: none;
+            object-fit: fill;
+            pointer-events: none;
+        }
+        .potion-inventory-frame.gears-active.plc-equipped #plc-equipped-display {
+            display: block;
+        }
+        .aura-video-tile {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            background: #000;
+            cursor: pointer;
+        }
+        .aura-video-tile:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: -2px;
+        }
+        #illusionary-video-source,
+        #meta-video-source {
+            position: fixed;
+            left: -2px;
+            bottom: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
         }
         .cyber-grid-container {
             position: absolute; inset: 0; overflow: hidden; z-index: 0;
@@ -156,27 +658,11 @@
             letter-spacing: -0.02em; -webkit-text-stroke: 1px rgba(0, 162, 255, 0.4);
             paint-order: stroke fill;
         }
-        .meta-relic {
-            font-family: 'Josefin Sans', sans-serif; font-weight: 700;
-            text-transform: lowercase; color: #ffffff;
-            text-shadow: 0 0 12px #ffffff, 0 0 25px var(--cyber-blue);
-            letter-spacing: 0.05em;
-            -webkit-text-stroke: 1px black;
-            paint-order: stroke fill;
-        }
-        .monarch-relic {
-            font-family: 'Orbitron', sans-serif; font-weight: 900;
-            text-transform: uppercase; color: #eaf6ff;
-            text-shadow: 0 0 14px #21d4fd, 0 0 34px #2152ff, 0 0 60px #0047ab;
-            letter-spacing: 0.12em;
-            -webkit-text-stroke: 1.5px rgba(0,0,20,0.85);
-            paint-order: stroke fill;
-        }
-        .flicker-char { display: inline-block; transition: color 0.12s ease; }
-        .flicker-blue {
-            color: var(--cyber-blue) !important;
-            text-shadow: 0 0 20px var(--cyber-blue), 0 0 40px #ffffff !important;
-            -webkit-text-stroke: 1px rgba(0, 136, 255, 0.9) !important;
+        .rare-result-image {
+            display: block;
+            width: min(50vw, 640px);
+            margin: 0 auto;
+            object-fit: contain;
         }
         .roll-btn {
             background: #000000; border: 1px solid #ffffff; color: #ffffff;
@@ -192,50 +678,34 @@
         }
         .roll-btn:hover { box-shadow: 0 0 30px rgba(255, 255, 255, 0.4); background: #111111; border-color: #00f2ff; text-shadow: 0 0 12px #00f2ff; }
         .roll-btn:active { transform: scale(0.92); background: #ffffff; color: #000000; text-shadow: none; }
-        .entry-btn {
-            background: #000000; border: 1px solid #ffffff; color: #ffffff;
-            font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: 0.1em;
-            text-shadow: 0 0 8px #ffffff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
-            transition: all 0.1s; cursor: pointer; text-transform: uppercase;
-            padding: 12px 20px;
-            font-size: 13px;
-            width: 100%;
-            max-width: 300px;
-            border-radius: 4px;
+        .roll-image-button {
+            background-color: #000;
+            background-image: url('assets/roll_button.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            border: 0;
+            color: transparent;
+            text-shadow: none;
+            transform: scale(0.96);
         }
-        .entry-btn:hover { box-shadow: 0 0 30px rgba(255, 255, 255, 0.4); background: #111111; border-color: #00f2ff; text-shadow: 0 0 12px #00f2ff; }
-        .entry-btn:active { transform: scale(0.95); background: #ffffff; color: #000000; text-shadow: none; }
+        .roll-image-button:hover,
+        .roll-image-button:active {
+            background-color: #000;
+            background-image: url('assets/roll_button.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            color: transparent;
+            text-shadow: none;
+        }
+        .roll-image-button:active {
+            transform: scale(0.92);
+        }
         .potion-node {
             border: 1px solid #1e293b; transition: all 0.2s ease;
             background: rgba(0, 0, 0, 0.8); display: flex; align-items: center;
             gap: 12px; padding: 10px 14px; width: 100%;
-        }
-        .node-warp {
-            border-color: #00ffff;
-            background: rgba(0, 255, 255, 0.1);
-        }
-        .node-warp:hover {
-            border-color: #00ffff;
-            background: rgba(0, 255, 255, 0.2);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
-        }
-        .node-trans {
-            border-color: #ffffaa;
-            background: rgba(255, 255, 170, 0.1);
-        }
-        .node-trans:hover {
-            border-color: #ffffaa;
-            background: rgba(255, 255, 170, 0.2);
-            box-shadow: 0 0 20px rgba(255, 255, 170, 0.3);
-        }
-        .node-potion-0045B3 {
-            border-color: #0045B3;
-            background: rgba(0, 69, 179, 0.15);
-        }
-        .node-potion-0045B3:hover {
-            border-color: #0045B3;
-            background: rgba(0, 69, 179, 0.3);
-            box-shadow: 0 0 20px rgba(0, 69, 179, 0.4);
         }
         .auto-btn { background: rgba(0, 0, 0, 0.8); border: 1px solid #334155; transition: all 0.3s; cursor: pointer; }
         .auto-btn.active { border-color: #22c55e; box-shadow: 0 0 15px rgba(34, 197, 94, 0.3); background: rgba(21, 128, 61, 0.1); }
@@ -291,34 +761,37 @@
             .log-entry { font-size: 11px; white-space: normal; }
         }
         @keyframes log-slide { to { opacity: 1; transform: translateY(0); } }
-        .odds-text {
-            font-family: 'Roboto', sans-serif !important;
-            font-weight: 900 !important;
-            letter-spacing: 0.25em !important;
-            color: white !important;
-            text-shadow: 0 0 5px rgba(255,255,255,0.3);
-            -webkit-text-stroke: 0px transparent !important;
+        .hud-aura-title {
+            display: block;
+            height: auto;
+            margin-left: auto;
+            object-fit: contain;
+        }
+        .hud-illusionary-title {
+            width: min(11vw, 84px);
+            min-width: 34px;
+        }
+        .hud-meta-title {
+            width: min(14.4vw, 110px);
+            min-width: 46px;
+            transform: translateX(10%);
         }
         .meta-stack {
             display: flex;
             flex-direction: column;
-            align-items: flex-end;
+            align-items: flex-start;
             margin-top: 8px;
         }
-        .meta-stack-label {
-            font-size: 8px;
-            letter-spacing: 0.1em;
-            font-weight: 700;
-            color: rgba(255,255,255,0.6);
-            text-transform: uppercase;
-        }
         .meta-stack-number {
+            margin-left: 28.25%;
+            width: max-content;
             font-size: 20px;
             font-weight: 800;
             color: white;
             text-shadow: 0 0 5px rgba(0,136,255,0.5);
             line-height: 1.2;
             letter-spacing: -0.5px;
+            text-align: left;
         }
         @media (min-width: 768px) {
             .meta-stack-label { font-size: 10px; }
@@ -334,36 +807,6 @@
             border-color: #22c55e;
             box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
             background: rgba(34, 197, 94, 0.1);
-        }
-        .illusion-cs-btn.active {
-            background: linear-gradient(135deg, #001133, #003366, #004499);
-            border: 2px solid #001a4d !important;
-            box-shadow: 0 0 15px rgba(0, 100, 200, 0.5);
-        }
-        .meta-cs-btn.active {
-            background: linear-gradient(135deg, #001133, #003366, #004499);
-            border: 2px solid #001a4d !important;
-            box-shadow: 0 0 15px rgba(0, 100, 200, 0.5);
-        }
-        .pole-btn {
-            background: rgba(0, 0, 0, 0.8);
-            border: 1px solid #334155;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-        .pole-btn.active {
-            background: linear-gradient(135deg, #ff69b4, #00bfff, #ffffff);
-            border-color: #ff69b4;
-            box-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
-        }
-        .pole-icon {
-            width: 24px;
-            height: 24px;
-            object-fit: contain;
-            border-radius: 4px;
-        }
-        @media (min-width: 768px) {
-            .pole-icon { width: 32px; height: 32px; }
         }
         .led-white {
             background-color: #ffffff !important;
@@ -397,8 +840,25 @@
             height: 16px;
             filter: drop-shadow(0 0 2px rgba(255,0,0,0.5));
         }
+        .youtube-link {
+            text-transform: lowercase;
+        }
+        .discord-icon {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+        .discord-link {
+            vertical-align: middle;
+            text-transform: none;
+        }
+        .discord-link:hover {
+            color: #8000ff;
+            text-shadow: 0 0 8px rgba(128, 0, 255, 0.6);
+        }
         @media (min-width: 768px) {
             .youtube-icon { width: 18px; height: 18px; }
+            .discord-icon { width: 18px; height: 18px; }
         }
         .glass-overlay {
             position: absolute;
@@ -410,215 +870,7 @@
         #ui-hud, #ui-bottom, #ui-center {
             z-index: 10;
         }
-        /* Selection page styles */
-        #selection-page {
-            position: fixed;
-            inset: 0;
-            background: black;
-            z-index: 800;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            padding: 30px 20px;
-            overflow-y: auto;
-        }
-        #selection-page::-webkit-scrollbar {
-            width: 4px;
-        }
-        #selection-page::-webkit-scrollbar-track {
-            background: rgba(0,0,0,0.5);
-        }
-        #selection-page::-webkit-scrollbar-thumb {
-            background: #00f2ff;
-            border-radius: 2px;
-        }
-        .selection-search {
-            width: 100%;
-            max-width: 600px;
-            padding: 12px 20px;
-            background: rgba(0,0,0,0.8);
-            border: 1px solid #334155;
-            color: white;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            outline: none;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-        .selection-search:focus {
-            border-color: #00f2ff;
-            box-shadow: 0 0 20px rgba(0, 242, 255, 0.1);
-        }
-        .selection-grid-page {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 12px;
-            width: 100%;
-            max-width: 700px;
-            margin-bottom: 20px;
-        }
-        .selection-grid-page .entry-btn {
-            max-width: none;
-            padding: 16px 20px;
-            font-size: 13px;
-            border-radius: 8px;
-            text-align: center;
-            border: 3px solid rgba(255,255,255,0.15);
-            transition: all 0.2s ease;
-            font-weight: 700;
-            text-shadow: 0 0 15px currentColor, 0 0 30px currentColor, 0 0 45px currentColor;
-            -webkit-text-stroke: 1.5px rgba(0,0,0,0.6);
-            paint-order: stroke fill;
-            box-shadow: 0 0 25px rgba(255,255,255,0.05), inset 0 0 25px rgba(255,255,255,0.02);
-            position: relative;
-        }
-        .selection-grid-page .entry-btn:hover {
-            transform: scale(1.03);
-            filter: brightness(1.3);
-            box-shadow: 0 0 40px currentColor, 0 0 80px currentColor, inset 0 0 30px currentColor;
-        }
-        .selection-grid-page .entry-btn.selected {
-            border-color: #22c55e !important;
-            box-shadow: 0 0 15px rgba(34, 197, 94, 0.15), 0 0 30px rgba(34, 197, 94, 0.05) !important;
-            filter: brightness(1.1);
-        }
-        .merchant-grid-page {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 12px;
-            width: 100%;
-            max-width: 700px;
-            margin-bottom: 20px;
-        }
-        .merchant-grid-page .entry-btn {
-            max-width: none;
-            padding: 16px 20px;
-            font-size: 13px;
-            border-radius: 8px;
-            text-align: center;
-            border: 3px solid rgba(255,255,255,0.15);
-            transition: all 0.2s ease;
-            font-weight: 700;
-            text-shadow: 0 0 15px currentColor, 0 0 30px currentColor, 0 0 45px currentColor;
-            -webkit-text-stroke: 1.5px rgba(0,0,0,0.6);
-            paint-order: stroke fill;
-            box-shadow: 0 0 25px rgba(255,255,255,0.05), inset 0 0 25px rgba(255,255,255,0.02);
-            position: relative;
-        }
-        .merchant-grid-page .entry-btn:hover {
-            transform: scale(1.03);
-            filter: brightness(1.3);
-            box-shadow: 0 0 40px currentColor, 0 0 80px currentColor, inset 0 0 30px currentColor;
-        }
-        .merchant-grid-page .entry-btn.selected {
-            border-color: #22c55e !important;
-            box-shadow: 0 0 15px rgba(34, 197, 94, 0.15), 0 0 30px rgba(34, 197, 94, 0.05) !important;
-            filter: brightness(1.1);
-        }
-        .selection-category {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 14px;
-            color: rgba(255,255,255,0.6);
-            letter-spacing: 0.3em;
-            text-transform: uppercase;
-            width: 100%;
-            max-width: 700px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 8px;
-            margin-top: 16px;
-            margin-bottom: 12px;
-        }
-        .back-btn {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            background: rgba(0,0,0,0.8);
-            border: 1px solid #334155;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            z-index: 10;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
-        .back-btn:hover {
-            border-color: #00f2ff;
-            box-shadow: 0 0 20px rgba(0, 242, 255, 0.1);
-        }
-        .selection-status-page {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: rgba(255,255,255,0.5);
-            margin-top: 10px;
-            text-align: center;
-            max-width: 700px;
-            width: 100%;
-            line-height: 1.6;
-        }
-        .selection-status-page .status-item {
-            display: inline-block;
-            background: rgba(255,255,255,0.05);
-            padding: 2px 10px;
-            margin: 2px 4px;
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .start-hunting-btn {
-            background: #000000;
-            border: 2px solid #22c55e;
-            color: #22c55e;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(34, 197, 94, 0.8), 0 0 30px rgba(34, 197, 94, 0.4);
-            box-shadow: 0 0 25px rgba(34, 197, 94, 0.2), inset 0 0 20px rgba(34, 197, 94, 0.1);
-            transition: all 0.2s ease;
-            cursor: pointer;
-            padding: 18px 48px;
-            font-size: 16px;
-            max-width: 700px;
-            width: 100%;
-            margin-top: 12px;
-            text-align: center;
-            border-radius: 8px;
-        }
-        .start-hunting-btn:hover {
-            background: #22c55e;
-            color: #000000;
-            text-shadow: none;
-            box-shadow: 0 0 50px rgba(34, 197, 94, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.3);
-            transform: scale(1.02);
-        }
-        .start-hunting-btn:active {
-            transform: scale(0.95);
-        }
-        @media (max-width: 480px) {
-            .start-hunting-btn {
-                font-size: 13px;
-                padding: 14px 32px;
-            }
-        }
         @media (max-width: 768px) {
-            .selection-grid-page {
-                grid-template-columns: 1fr 1fr;
-            }
-            .merchant-grid-page {
-                grid-template-columns: 1fr 1fr;
-            }
-            .selection-grid-page .entry-btn {
-                font-size: 11px;
-                padding: 12px 14px;
-            }
-            .merchant-grid-page .entry-btn {
-                font-size: 11px;
-                padding: 12px 14px;
-            }
             .roll-btn {
                 font-size: 12px;
                 padding: 14px 20px;
@@ -626,135 +878,11 @@
             }
         }
         @media (max-width: 480px) {
-            .selection-grid-page {
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-            }
-            .merchant-grid-page {
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-            }
-            .selection-grid-page .entry-btn {
-                font-size: 10px;
-                padding: 10px 10px;
-            }
-            .merchant-grid-page .entry-btn {
-                font-size: 10px;
-                padding: 10px 10px;
-            }
             .roll-btn {
                 font-size: 10px;
                 padding: 12px 16px;
                 max-width: 280px;
             }
-        }
-        /* Text color styles with brighter text and larger black outline */
-        .biome-text-windy { color: #E8F8FF; text-shadow: 0 0 20px #A3E3FF, 0 0 40px #A3E3FF, 0 0 60px #A3E3FF; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-rainy { color: #A8D4F0; text-shadow: 0 0 20px #3B6291, 0 0 40px #3B6291, 0 0 60px #3B6291; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-snowy { color: #FFFFFF; text-shadow: 0 0 20px #FFFFFF, 0 0 40px #FFFFFF, 0 0 60px #FFFFFF; -webkit-text-stroke: 1.5px rgba(0,0,0,0.5); }
-        .biome-text-sand { color: #FCE8B8; text-shadow: 0 0 20px #E1BC69, 0 0 40px #E1BC69, 0 0 60px #E1BC69; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-hell { color: #FF9999; text-shadow: 0 0 20px #FF3B3B, 0 0 40px #FF3B3B, 0 0 60px #FF3B3B; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-starfall { color: #6A6DB0; text-shadow: 0 0 20px #191B3B, 0 0 40px #191B3B, 0 0 60px #191B3B; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-heaven { color: #FDFCDE; text-shadow: 0 0 20px #FAF893, 0 0 40px #FAF893, 0 0 60px #FAF893; -webkit-text-stroke: 1.5px rgba(0,0,0,0.5); }
-        .biome-text-corruption { color: #D999F0; text-shadow: 0 0 20px #8D33B5, 0 0 40px #8D33B5, 0 0 60px #8D33B5; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-null { color: #999999; text-shadow: 0 0 20px #3B3B3B, 0 0 40px #3B3B3B, 0 0 60px #3B3B3B; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-singularity { color: #F0C88A; text-shadow: 0 0 20px #A65B00, 0 0 40px #A65B00, 0 0 60px #A65B00; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-dreamspace { color: #FFD8F5; text-shadow: 0 0 20px #FF87ED, 0 0 40px #FF87ED, 0 0 60px #FF87ED; -webkit-text-stroke: 1.5px rgba(0,0,0,0.5); }
-        .biome-text-glitched { color: #66D699; text-shadow: 0 0 20px #004D1A, 0 0 40px #004D1A, 0 0 60px #004D1A; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .biome-text-cyberspace { color: #7A9AFF; text-shadow: 0 0 20px #0010BD, 0 0 40px #0010BD, 0 0 60px #0010BD; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .merchant-text-mari { color: #E68888; text-shadow: 0 0 20px #330000, 0 0 40px #330000, 0 0 60px #330000; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .merchant-text-jester { color: #D999FF; text-shadow: 0 0 20px #7B18C9, 0 0 40px #7B18C9, 0 0 60px #7B18C9; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        .merchant-text-rin { color: #FFCC88; text-shadow: 0 0 20px #CC7800, 0 0 40px #CC7800, 0 0 60px #CC7800; -webkit-text-stroke: 1.5px rgba(0,0,0,0.7); }
-        /* "Coming soon" indicator sitting to the RIGHT of the Free Biomes & Merchants button */
-        .free-biomes-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 16px;
-            flex-wrap: nowrap;
-            width: 100%;
-        }
-        .free-biomes-row .roll-btn {
-            width: auto;
-            flex: 0 1 auto;
-        }
-        .coming-soon-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            animation: cs-bob 1.2s ease-in-out infinite;
-        }
-        .coming-soon-label {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            font-size: 13px;
-            letter-spacing: 0.2em;
-            color: #ffe14d;
-            text-transform: uppercase;
-            text-shadow: 0 0 10px rgba(255,225,77,0.8), 0 0 24px rgba(255,180,0,0.5);
-            white-space: nowrap;
-        }
-        .coming-soon-arrow {
-            font-size: 22px;
-            line-height: 1;
-            color: #ffe14d;
-            text-shadow: 0 0 10px rgba(255,225,77,0.9), 0 0 22px rgba(255,180,0,0.6);
-            transform: rotate(180deg);
-            animation: cs-point 1.2s ease-in-out infinite;
-        }
-        @keyframes cs-bob {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(-6px); }
-        }
-        @keyframes cs-point {
-            0%, 100% { transform: rotate(180deg) translateX(0); opacity: 0.85; }
-            50% { transform: rotate(180deg) translateX(6px); opacity: 1; }
-        }
-        /* Coming soon popup */
-        #coming-soon-popup {
-            position: fixed; inset: 0; z-index: 900;
-            display: none; align-items: center; justify-content: center;
-            background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
-        }
-        #coming-soon-popup .cs-box {
-            background: #01040a;
-            border: 2px solid #ffe14d;
-            border-radius: 12px;
-            padding: 32px 44px;
-            text-align: center;
-            box-shadow: 0 0 40px rgba(255,225,77,0.3), inset 0 0 30px rgba(255,225,77,0.05);
-            max-width: 90%;
-            animation: cs-pop 0.25s ease-out;
-        }
-        #coming-soon-popup .cs-title {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 900;
-            font-size: 26px;
-            letter-spacing: 0.15em;
-            color: #ffe14d;
-            text-transform: uppercase;
-            text-shadow: 0 0 16px rgba(255,225,77,0.7);
-            margin-bottom: 20px;
-        }
-        #coming-soon-popup .cs-close {
-            background: #ffe14d;
-            color: #01040a;
-            border: none;
-            border-radius: 6px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            font-size: 13px;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            padding: 10px 28px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        #coming-soon-popup .cs-close:hover { filter: brightness(1.15); box-shadow: 0 0 20px rgba(255,225,77,0.6); }
-        @keyframes cs-pop {
-            from { transform: scale(0.85); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
         }
     </style>
 </head>
@@ -763,68 +891,94 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00f2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-6 animate-bounce"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
         <p class="text-white text-base md:text-lg font-bold tracking-widest uppercase">Rotate to Landscape</p>
     </div>
-    
-    <!-- Selection Page -->
-    <div id="selection-page">
-        <button class="back-btn" onclick="closeSelectionPage()">← Back</button>
-        <input type="text" id="search-input" class="selection-search" placeholder="Search biomes or merchants..." oninput="filterSelections()">
-        
-        <div class="selection-category">BIOMES</div>
-        <div class="selection-grid-page" id="biome-grid-page">
-            <button class="entry-btn biome-text-windy" data-biome="WINDY" style="background: url('https://files.catbox.moe/exrox8.jpg') center/cover; border-color: #A3E3FF; color: #E8F8FF;" onclick="toggleBiomePage('WINDY')">WINDY</button>
-            <button class="entry-btn biome-text-rainy" data-biome="RAINY" style="background: url('https://files.catbox.moe/ke1hld.jpg') center/cover; border-color: #3B6291; color: #A8D4F0;" onclick="toggleBiomePage('RAINY')">RAINY</button>
-            <button class="entry-btn biome-text-snowy" data-biome="SNOWY" style="background: url('https://files.catbox.moe/0okr08.jpg') center/cover; border-color: #FFFFFF; color: #FFFFFF;" onclick="toggleBiomePage('SNOWY')">SNOWY</button>
-            <button class="entry-btn biome-text-sand" data-biome="SAND STORM" style="background: url('https://files.catbox.moe/vh8hua.jpg') center/cover; border-color: #E1BC69; color: #FCE8B8;" onclick="toggleBiomePage('SAND STORM')">SAND STORM</button>
-            <button class="entry-btn biome-text-hell" data-biome="HELL" style="background: url('https://files.catbox.moe/lx4sv0.jpg') center/cover; border-color: #FF3B3B; color: #FF9999;" onclick="toggleBiomePage('HELL')">HELL</button>
-            <button class="entry-btn biome-text-starfall" data-biome="STARFALL" style="background: url('https://files.catbox.moe/5pocnp.jpg') center/cover; border-color: #191B3B; color: #6A6DB0;" onclick="toggleBiomePage('STARFALL')">STARFALL</button>
-            <button class="entry-btn biome-text-heaven" data-biome="HEAVEN" style="background: url('https://files.catbox.moe/gp0vrf.jpg') center/cover; border-color: #FAF893; color: #FDFCDE;" onclick="toggleBiomePage('HEAVEN')">HEAVEN</button>
-            <button class="entry-btn biome-text-corruption" data-biome="CORRUPTION" style="background: url('https://files.catbox.moe/16w8cz.jpg') center/cover; border-color: #8D33B5; color: #D999F0;" onclick="toggleBiomePage('CORRUPTION')">CORRUPTION</button>
-            <button class="entry-btn biome-text-null" data-biome="NULL" style="background: url('https://files.catbox.moe/a7miif.jpg') center/cover; border-color: #3B3B3B; color: #999999;" onclick="toggleBiomePage('NULL')">NULL</button>
-            <button class="entry-btn biome-text-singularity" data-biome="SINGULARITY" style="background: url('https://files.catbox.moe/eaosqj.jpg') center/cover; border-color: #A65B00; color: #F0C88A;" onclick="toggleBiomePage('SINGULARITY')">SINGULARITY</button>
-            <button class="entry-btn biome-text-dreamspace" data-biome="DREAMSPACE" style="background: url('https://files.catbox.moe/kumxv1.jpg') center/cover; border-color: #FF87ED; color: #FFD8F5;" onclick="toggleBiomePage('DREAMSPACE')">DREAMSPACE</button>
-            <button class="entry-btn biome-text-glitched" data-biome="GLITCHED" style="background: url('https://files.catbox.moe/kjx6w2.jpg') center/cover; border-color: #004D1A; color: #66D699;" onclick="toggleBiomePage('GLITCHED')">GLITCHED</button>
-            <button class="entry-btn biome-text-cyberspace" data-biome="CYBERSPACE" style="background: url('https://files.catbox.moe/9j8mnh.jpg') center/cover; border-color: #0010BD; color: #7A9AFF;" onclick="toggleBiomePage('CYBERSPACE')">CYBERSPACE</button>
-        </div>
-        
-        <div class="selection-category">MERCHANTS</div>
-        <div class="merchant-grid-page" id="merchant-grid-page">
-            <button class="entry-btn merchant-text-mari" data-merchant="MARI" style="background: url('https://files.catbox.moe/sgm8f5.jpg') center/cover; border-color: #330000; color: #E68888;" onclick="toggleMerchantPage('MARI')">MARI</button>
-            <button class="entry-btn merchant-text-jester" data-merchant="JESTER" style="background: url('https://files.catbox.moe/fytmev.jpg') center/cover; border-color: #7B18C9; color: #D999FF;" onclick="toggleMerchantPage('JESTER')">JESTER</button>
-            <button class="entry-btn merchant-text-rin" data-merchant="RIN" style="background: url('https://files.catbox.moe/qewoxx.jpg') center/cover; border-color: #CC7800; color: #FFCC88;" onclick="toggleMerchantPage('RIN')">RIN</button>
-        </div>
-        
-        <div id="selection-status-page" class="selection-status-page">No selections made</div>
 
-        <button id="start-hunting-btn" class="start-hunting-btn" onclick="startHunting()" style="display: none;">START HUNTING</button>
+    <div id="inventory-button-stack" role="group" aria-label="Game menus">
+        <button id="inventory-toggle" class="inventory-toggle" type="button" aria-label="Open aura inventory" aria-controls="inventory-overlay" aria-expanded="false">
+            <img src="assets/inventory_button.png" alt="">
+        </button>
+        <button id="potion-inventory-toggle" class="inventory-toggle" type="button" aria-label="Open potion inventory" aria-controls="potion-inventory-overlay" aria-expanded="false">
+            <img src="assets/potioninventory_button.png" alt="">
+        </button>
+        <button id="settings-button" class="inventory-toggle" type="button" aria-label="Open settings" aria-controls="settings-overlay" aria-expanded="false">
+            <img src="assets/settings_button.png" alt="">
+        </button>
     </div>
-
-    <!-- Coming soon popup -->
-    <div id="coming-soon-popup" onclick="hideComingSoon(event)">
-        <div class="cs-box">
-            <div class="cs-title">Coming soon</div>
-            <button class="cs-close" onclick="hideComingSoon(event)">OK</button>
+    <div id="settings-overlay" aria-hidden="true">
+        <section id="settings-menu-dialog" class="settings-dialog settings-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-menu-label">
+            <img src="assets/settings_UI.png" alt="">
+            <h2 id="settings-menu-label" class="sr-only">Menu</h2>
+            <button id="settings-menu-close" class="settings-hotspot" type="button" aria-label="Close settings menu"></button>
+            <button id="settings-open-rarity" class="settings-hotspot" type="button" aria-label="Settings"></button>
+        </section>
+        <section id="settings-rarity-dialog" class="settings-dialog settings-rarity-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-rarity-label" hidden>
+            <img src="assets/settings.png" alt="">
+            <h2 id="settings-rarity-label" class="sr-only">Cutscene skip rarity</h2>
+            <label for="cutscene-skip-rarity" class="sr-only">Cutscene skip rarity threshold</label>
+            <input id="cutscene-skip-rarity" type="number" min="0" step="1" value="0" inputmode="numeric">
+            <button id="settings-rarity-close" class="settings-hotspot" type="button" aria-label="Close settings"></button>
+        </section>
+    </div>
+    <div id="inventory-overlay" aria-hidden="true">
+        <div class="inventory-frame aura-inventory-frame" role="dialog" aria-modal="false" aria-label="Aura storage">
+            <img src="assets/aurainventory_ui.png" alt="Aura inventory">
+            <img id="illusionary-aura-title" class="aura-inventory-title" src="assets/illutitle.png" alt="Illusionary, 1 in 10,000,000">
+            <img id="meta-aura-title" class="meta-aura-title" src="assets/metatitle.png" alt="Meta, 1 in 10,000" aria-hidden="true">
+            <div id="aura-info" class="aura-inventory-info" aria-live="polite" aria-hidden="true">
+                <p>Rolled at: <span id="aura-roll"></span> Rolls</p>
+                <p>With luck of 1</p>
+                <p>Time Discovered: <span id="aura-time"></span></p>
+            </div>
+            <div id="illusionary-video-grid" aria-label="Aura collection"></div>
+            <button id="inventory-close" class="inventory-close" type="button" aria-label="Close aura inventory"></button>
+        </div>
+    </div>
+    <div id="potion-inventory-overlay" aria-hidden="true">
+        <div class="inventory-frame potion-inventory-frame" role="dialog" aria-modal="false" aria-label="Potion inventory">
+            <img id="potion-inventory-background" src="assets/potion_ui.png" alt="Potion inventory">
+            <button id="potion-gears-tab" class="potion-category-tab" type="button" data-category="gears" aria-label="Gears" aria-pressed="false"></button>
+            <button id="potion-items-tab" class="potion-category-tab" type="button" data-category="items" aria-label="Items" aria-pressed="true"></button>
+            <img id="plc-equipped-display" src="assets/equipped.png" alt="" aria-hidden="true">
+            <button id="plc-gear-item" class="potion-gear-control" type="button" aria-label="Select Pole Light Core Device" aria-pressed="false"></button>
+            <button id="plc-gear-slot" class="potion-gear-control" type="button" aria-label="Equip Pole Light Core Device in the dummy's left hand" aria-pressed="false"></button>
+            <div id="plc-gear-status" class="sr-only" aria-live="polite"></div>
+            <video id="potion-preview-video" class="potion-preview-video" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <div id="potion-item-grid" aria-label="Potion collection">
+                <button class="potion-item" type="button" data-potion-id="tsp" aria-pressed="false" aria-label="Select Transcendent Potion">
+                    <img src="assets/tsp.png" alt="">
+                </button>
+                <button class="potion-item" type="button" data-potion-id="tidal-shifter" aria-pressed="false" aria-label="Select Tidal Shifter Potion">
+                    <img src="assets/tidal-shifter.png" alt="">
+                </button>
+                <button class="potion-item" type="button" data-potion-id="warp" aria-pressed="false" aria-label="Select Warp Potion">
+                    <img src="assets/warp.png" alt="">
+                </button>
+            </div>
+            <input id="potion-use-amount" type="number" min="1" step="1" value="1" disabled aria-label="Number of potions to use">
+            <button id="potion-use-button" type="button" disabled>Use</button>
+            <div id="potion-description" aria-live="polite">Select a potion to view its details.</div>
+            <button id="potion-inventory-close" class="inventory-close" type="button" aria-label="Close potion inventory"></button>
         </div>
     </div>
 
     <div id="entry-overlay">
         <div id="entry-overlay-content">
             <button id="start-btn" onclick="showFullscreenPrompt()" class="roll-btn" style="margin-bottom: 12px;">TEST YOUR<br>CYBERSPACE LUCK</button>
-
-            <div class="free-biomes-row">
-                <button onclick="openSelectionPage()" class="roll-btn" style="font-weight: 700; letter-spacing: 0.1em; font-size: 14px;">FREE BIOMES &<br>MERCHANTS</button>
-                <div class="coming-soon-wrap">
-                    <span class="coming-soon-arrow">➜</span>
-                    <span class="coming-soon-label">Coming soon</span>
-                </div>
-            </div>
-
             <p class="text-[10px] md:text-xs text-white/60 tracking-[0.2em] uppercase font-bold flex items-center justify-center gap-2">
                 Made by 
-                <a href="https://www.youtube.com/@tlq_h" target="_blank" rel="noopener noreferrer" class="credit-link">
+                <a href="https://www.youtube.com/@tlq_h" target="_blank" rel="noopener noreferrer" class="credit-link youtube-link">
                     <svg class="youtube-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.376.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.376-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
                     @tlq_h
+                </a>
+            </p>
+            <p class="text-[10px] md:text-xs text-white/60 tracking-[0.2em] uppercase font-bold mt-3">
+                Discord server:
+                <a href="https://discord.gg/CecczaZtk" target="_blank" rel="noopener noreferrer" class="credit-link discord-link">
+                    <svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M19.73 5.07A18.2 18.2 0 0 0 15.24 3.7l-.55 1.13a16.7 16.7 0 0 0-5.38 0L8.76 3.7a18.2 18.2 0 0 0-4.49 1.37C1.43 9.26.66 13.35 1.05 17.38a18.3 18.3 0 0 0 5.49 2.77l1.18-1.92a11.8 11.8 0 0 1-1.86-.89l.46-.36c3.59 1.67 7.48 1.67 11.02 0l.47.36a11.8 11.8 0 0 1-1.86.89l1.18 1.92a18.3 18.3 0 0 0 5.49-2.77c.46-4.67-.79-8.72-3.39-12.31ZM8.86 14.94c-1.08 0-1.97-.98-1.97-2.18s.87-2.18 1.97-2.18 1.99.98 1.97 2.18c0 1.2-.87 2.18-1.97 2.18Zm6.28 0c-1.08 0-1.97-.98-1.97-2.18s.87-2.18 1.97-2.18 1.99.98 1.97 2.18c0 1.2-.87 2.18-1.97 2.18Z"/>
+                    </svg>
+                    Join here
                 </a>
             </p>
         </div>
@@ -843,10 +997,12 @@
     </div>
     
     <div id="cinematic-overlay">
-        <video id="cinematic-video" playsinline webkit-playsinline muted preload="auto"></video>
+        <video id="cinematic-video" playsinline webkit-playsinline preload="auto"></video>
         <div id="skip-hint">CLICK HERE TO SKIP</div>
     </div>
-    <div id="fade-black"></div>
+    <video id="illusionary-video-source" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <video id="meta-video-source" muted loop playsinline preload="none" aria-hidden="true"></video>
+
     <div id="flash" class="fixed inset-0 pointer-events-none z-[60]"></div>
     
     <div class="cyber-grid-container" id="grid-container">
@@ -857,7 +1013,7 @@
 
     <div id="ui-hud" class="fixed top-0 left-0 w-full grid grid-cols-3 p-2 md:p-4 z-10 items-start">
         <div class="flex flex-col">
-            <div class="border-l-[2px] border-cyan-500/30 pl-3 md:pl-4 bg-black/60 backdrop-blur-md py-1.5 shadow-[0_0_15px_rgba(0,242,255,0.1)]">
+            <div class="w-fit max-w-full border-l-[2px] border-cyan-500/30 pl-3 pr-2 md:pl-4 md:pr-3 bg-black/60 backdrop-blur-md py-1 shadow-[0_0_15px_rgba(0,242,255,0.1)]">
                 <div class="text-[8px] md:text-[10px] text-cyan-400/50 hud-label mb-0.5">rolls</div>
                 <div id="rolls-display" class="text-lg md:text-3xl font-black text-white leading-tight">0</div>
             </div>
@@ -867,11 +1023,11 @@
             <button onclick="resetProgress()" class="px-6 md:px-12 py-2 md:py-3 bg-black/40 border-[1px] border-red-900/50 text-[9px] md:text-[12px] font-bold text-red-900/80 uppercase tracking-widest hover:bg-red-900 hover:text-white transition-colors">RESET</button>
             <div class="font-sans text-[8px] text-white/50 uppercase tracking-widest mt-1">Press R to reset</div>
         </div>
-        <div class="border-r-[2px] border-blue-900/40 pr-3 md:pr-4 text-right bg-black/60 backdrop-blur-md py-1.5 shadow-[0_0_15px_rgba(0,31,94,0.1)]">
-            <div class="text-[8px] md:text-[10px] text-blue-400/60 hud-label mb-0.5">illusionary count</div>
-            <div id="hits-display" class="text-lg md:text-3xl font-black text-[#0088ff] drop-shadow-[0_0_8px_rgba(0,136,255,0.5)] leading-none">0</div>
+        <div class="w-fit max-w-full ml-auto border-r-[2px] border-blue-900/40 pr-3 md:pr-4 text-right bg-black/60 backdrop-blur-md py-1 shadow-[0_0_15px_rgba(0,31,94,0.1)]">
+            <img src="assets/illusionarytitle.png" class="hud-aura-title hud-illusionary-title mb-0.5" alt="Illusionary">
+            <div id="hits-display" class="text-lg md:text-3xl font-black text-[#5c52f6] drop-shadow-[0_0_8px_rgba(92,82,246,0.5)] leading-none">0</div>
             <div class="meta-stack">
-                <div class="meta-stack-label">META COUNT</div>
+                <img src="assets/metatitle2.png" class="hud-aura-title hud-meta-title mb-0.5" alt="Meta">
                 <div id="meta-display" class="meta-stack-number">0</div>
             </div>
         </div>
@@ -880,45 +1036,11 @@
     <div id="ui-center" class="fixed inset-0 flex flex-col items-center justify-center text-center px-4 pointer-events-none">
         <div id="display-window" class="opacity-0 transition-all duration-300 transform scale-95 w-full pointer-events-none">
             <div id="main-output" class="text-3xl md:text-7xl w-full"></div>
-            <div id="odds-container" class="mt-4 md:mt-8 flex flex-col items-center justify-center gap-1 opacity-0 transition-opacity duration-700">
-                <div id="odds-text" class="text-[10px] md:text-2xl font-black tracking-[0.25em] uppercase odds-text">1 IN 10,000,000</div>
-            </div>
         </div>
     </div>
 
     <div id="ui-bottom" class="fixed bottom-0 left-0 w-full p-2 md:p-4 z-20 flex items-end justify-between pointer-events-none">
         <div class="flex flex-col gap-2 w-40 md:w-64 pointer-events-auto">
-            <button id="pole-device-btn" onclick="togglePoleDevice()" class="pole-btn flex items-center justify-between px-3 md:px-5 py-2 md:py-2.5 w-full">
-                <div class="flex items-center gap-2">
-                    <img src="https://files.catbox.moe/axy0dl.jpg" class="pole-icon" alt="pole">
-                    <div class="flex flex-col text-left">
-                        <span class="text-[8px] md:text-[12px] font-bold text-white uppercase leading-none">Pole Light Core Device</span>
-                        <span id="pole-status" class="text-[6px] md:text-[10px] text-white/60 uppercase leading-none mt-1">Off</span>
-                    </div>
-                </div>
-                <div id="pole-led" class="w-2 md:w-3 h-2 md:h-3 rounded-full bg-slate-700"></div>
-            </button>
-            <button onclick="runSim(2000)" class="potion-node node-warp py-2.5 md:py-4">
-                <img src="https://i.ibb.co/wrdVKqFG/warp.png" class="w-5 h-5 md:w-8 md:h-8 opacity-80">
-                <div class="flex flex-col text-left">
-                    <span class="text-[9px] md:text-[14px] font-bold text-cyan-200 uppercase leading-none">Warp Potion</span>
-                    <span class="text-[7px] md:text-[11px] text-cyan-500 leading-none mt-1">2,000 skips</span>
-                </div>
-            </button>
-            <button onclick="runSim(10000)" class="potion-node node-potion-0045B3 py-2.5 md:py-4">
-                <img src="https://files.catbox.moe/0syqjo.png" class="w-5 h-5 md:w-8 md:h-8 opacity-80" style="border-radius: 4px; object-fit: cover;">
-                <div class="flex flex-col text-left">
-                    <span class="text-[9px] md:text-[14px] font-bold text-[#4d8cff] uppercase leading-none">Tidal Shifter</span>
-                    <span class="text-[7px] md:text-[11px] text-[#4d8cff] leading-none mt-1">10,000 skips</span>
-                </div>
-            </button>
-            <button onclick="runSim(20000, 'trans')" class="potion-node node-trans py-2.5 md:py-4">
-                <img src="https://i.ibb.co/KpwmGGG9/trans.png" class="w-5 h-5 md:w-8 md:h-8 opacity-80">
-                <div class="flex flex-col text-left">
-                    <span class="text-[9px] md:text-[14px] font-bold text-yellow-200 uppercase leading-none">Transcendent</span>
-                    <span class="text-[7px] md:text-[11px] text-yellow-500 leading-none mt-1">20,000 skips</span>
-                </div>
-            </button>
             <button id="auto-roll-btn" onclick="toggleAutoRoll()" class="auto-btn flex items-center justify-between px-3 md:px-5 py-2 md:py-3.5 w-full">
                 <div class="flex flex-col text-left">
                     <span class="text-[9px] md:text-[14px] font-bold text-white uppercase leading-none">Auto Roll</span>
@@ -935,7 +1057,8 @@
         </div>
         
         <div class="flex flex-col items-center pointer-events-auto w-[35%] md:w-auto pb-0.5 md:pb-1">
-            <button onclick="runSim(1)" class="roll-btn w-full md:w-auto px-6 md:px-20 h-10 md:h-16 text-sm md:text-2xl">ROLL</button>
+            <div class="mb-1 text-[7px] md:text-[10px] text-white/50 uppercase tracking-[0.16em]">S TO SKIP CUTSCENE</div>
+            <button id="roll-button" type="button" aria-label="Roll" onclick="runSim(1)" class="roll-btn roll-image-button w-full md:w-auto px-6 md:px-20 h-10 md:h-16 text-sm md:text-2xl">ROLL</button>
         </div>
         
         <div class="flex flex-col gap-2 w-44 md:w-72 pointer-events-auto">
@@ -945,20 +1068,6 @@
                     <span id="fullscreen-status" class="right-side-status text-[7px] md:text-[11px] text-white/60 uppercase leading-none mt-1">OFF</span>
                 </div>
                 <div id="fullscreen-led" class="right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-slate-700"></div>
-            </button>
-            <button id="cinematic-meta-btn" onclick="toggleCinematicMode('meta')" class="auto-btn meta-cs-btn active right-side-btn flex items-center justify-between px-3 md:px-5 py-3 md:py-4 w-full">
-                <div class="flex flex-col text-left">
-                    <span class="text-[9px] md:text-[15px] font-bold text-white uppercase leading-none">META CUTSCENE</span>
-                    <span id="cine-meta-status" class="right-side-status text-[7px] md:text-[11px] text-white/60 uppercase leading-none mt-1">On</span>
-                </div>
-                <div id="cine-meta-led" class="right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-gray-500"></div>
-            </button>
-            <button id="cinematic-illusion-btn" onclick="toggleCinematicMode('illusionary')" class="auto-btn illusion-cs-btn active right-side-btn flex items-center justify-between px-3 md:px-5 py-3 md:py-4 w-full">
-                <div class="flex flex-col text-left">
-                    <span class="text-[9px] md:text-[15px] font-bold text-white uppercase leading-none">ILLUSIONARY CUTSCENE</span>
-                    <span id="cine-illusion-status" class="right-side-status text-[7px] md:text-[11px] text-white/60 uppercase leading-none mt-1">On</span>
-                </div>
-                <div id="cine-illusion-led" class="right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-gray-500"></div>
             </button>
             <div class="bg-black/60 backdrop-blur-md border-[1px] border-cyan-500/20 p-3 md:p-4 flex flex-col gap-3 rounded-md shadow-[0_0_15_rgba(0,242,255,0.05)]">
                 <div class="flex items-center gap-3">
@@ -977,125 +1086,554 @@
         let rolls = 0, hits = 0, metaHitsCount = 0;
         const ILLUSIONARY_ODDS = 10000000;
         const META_ODDS = 10000;
-        const MONARCH_ODDS = 3800000000; // Secret aura: MONARCH : POSEIDON — 1 in 3.8 billion
-        const MONARCH_CUTSCENE_URL = "https://i.imgur.com/7PIsTJt.mp4";
-        let flickerInterval = null, autoRollInterval = null, isAutoRolling = false, isCinematicPlaying = false;
-        let isIllusionaryCinematicEnabled = true, isMetaCinematicEnabled = true;
-        let isMonarchPlaying = false; // true while the unskippable/unmutable monarch cutscene runs
-        let monarchTimeout = null;
+        const META_AURA_CAP = 50;
+        const META_FRAME_DISPLAY_SCALE = 0.85;
+        const ILLUSIONARY_FRAME_PLAYBACK_RATE = 0.984;
+        let autoRollInterval = null, isAutoRolling = false, isCinematicPlaying = false, isCutsceneEnding = false;
+        let cutsceneSkipRarity = 0;
         let isPoleDeviceEnabled = false;
         let sfxVolume = 0.5, bgmVolume = 0.5;
         let logEntries = [];
+        let illusionaryAuraRecords = [];
+        let metaAuraRecords = [];
         let auraQueue = [];
         let isProcessingAura = false;
         let isFullscreen = false;
-        let selectedBiomes = new Set();
-        let selectedMerchants = new Set();
+        let shouldOpenAuraInventory = false;
         
         const illusionarySFX = new Audio('https://pomf2.lain.la/f/vvei5e1c.mov');
         const bgm = new Audio('https://files.catbox.moe/ows91z.mp3');
         const video = document.getElementById('cinematic-video');
+        const illusionaryVideoSource = document.getElementById('illusionary-video-source');
+        const metaVideoSource = document.getElementById('meta-video-source');
+        const illusionaryVideoGrid = document.getElementById('illusionary-video-grid');
+        const illusionaryAuraTitle = document.getElementById('illusionary-aura-title');
+        const metaAuraTitle = document.getElementById('meta-aura-title');
+        const auraInfo = document.getElementById('aura-info');
+        const auraRoll = document.getElementById('aura-roll');
+        const auraTime = document.getElementById('aura-time');
+        const illusionaryTitleOverlay = new Image();
+        illusionaryTitleOverlay.addEventListener('error', () => {
+            console.error('Failed to load Illusionary title overlay image.');
+        }, { once: true });
+        illusionaryTitleOverlay.src = 'assets/illusionarytitle.png';
+        const metaTitleOverlay = new Image();
+        metaTitleOverlay.addEventListener('error', () => {
+            console.error('Failed to load Meta title overlay image.');
+        }, { once: true });
+        metaTitleOverlay.src = 'assets/metatitle2.png';
+        const visibleIllusionaryVideoTiles = new Set();
+        const illusionaryVideoTileContexts = new Map();
+        let illusionaryVideoRenderFrame = null;
+        const illusionaryVideoTileObserver = 'IntersectionObserver' in window
+            ? new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) visibleIllusionaryVideoTiles.add(entry.target);
+                    else visibleIllusionaryVideoTiles.delete(entry.target);
+                });
+            }, { root: illusionaryVideoGrid, rootMargin: '100px' })
+            : null;
         const cinematicOverlay = document.getElementById('cinematic-overlay');
         const rollLog = document.getElementById('roll-log');
+        const inventoryPanels = [
+            {
+                overlay: document.getElementById('inventory-overlay'),
+                toggle: document.getElementById('inventory-toggle'),
+                close: document.getElementById('inventory-close')
+            },
+            {
+                overlay: document.getElementById('potion-inventory-overlay'),
+                toggle: document.getElementById('potion-inventory-toggle'),
+                close: document.getElementById('potion-inventory-close')
+            }
+        ];
+        const settingsButton = document.getElementById('settings-button');
+        const settingsOverlay = document.getElementById('settings-overlay');
+        const settingsMenuDialog = document.getElementById('settings-menu-dialog');
+        const settingsRarityDialog = document.getElementById('settings-rarity-dialog');
+        const settingsOpenRarityButton = document.getElementById('settings-open-rarity');
+        const cutsceneSkipRarityInput = document.getElementById('cutscene-skip-rarity');
+        const potionInventoryFrame = document.querySelector('.potion-inventory-frame');
+        const potionInventoryBackground = document.getElementById('potion-inventory-background');
+        const potionPreviewVideo = document.getElementById('potion-preview-video');
+        const potionItemGrid = document.getElementById('potion-item-grid');
+        const potionUseAmount = document.getElementById('potion-use-amount');
+        const potionUseButton = document.getElementById('potion-use-button');
+        const potionDescription = document.getElementById('potion-description');
+        const plcGearItemButton = document.getElementById('plc-gear-item');
+        const plcGearSlotButton = document.getElementById('plc-gear-slot');
+        const plcGearStatus = document.getElementById('plc-gear-status');
+        const potionItems = {
+            warp: {
+                name: 'Warp Potion',
+                video: 'assets/warp-final.mp4',
+                count: Infinity,
+                rollsPerUse: 2000,
+                type: null,
+                description: 'Sets the Rolling Cooltime to INSTANT for the next 2,000 rolls.'
+            },
+            'tidal-shifter': {
+                name: 'Tidal Shifter Potion',
+                video: 'assets/tidal-shifter-final.mp4',
+                count: Infinity,
+                rollsPerUse: 10000,
+                type: null,
+                description: 'Runs 10,000 rolls per potion.'
+            },
+            tsp: {
+                name: 'Transcendent Potion',
+                video: 'assets/tsp-final.mp4',
+                count: Infinity,
+                rollsPerUse: 20000,
+                type: 'trans',
+                description: 'Sets the Rolling Cooltime to INSTANT for the next 20,000 rolls.'
+            }
+        };
+        let selectedPotionId = null;
+        let activePotionCategory = 'items';
+        let selectedGearId = null;
         
         illusionarySFX.preload = 'auto'; bgm.preload = 'auto'; bgm.loop = true;
+        illusionaryVideoSource.loop = true;
+        illusionaryVideoSource.muted = true;
+        illusionaryVideoSource.playsInline = true;
+        potionPreviewVideo.muted = true;
+        potionPreviewVideo.loop = true;
+        potionPreviewVideo.playsInline = true;
 
-        document.getElementById('skip-hint').addEventListener('click', function(e) {
-            e.stopPropagation();
-            if (isMonarchPlaying) return; // MONARCH : POSEIDON is unskippable
+        function updatePoleGearInventoryUI() {
+            const isGearTab = activePotionCategory === 'gears';
+            potionInventoryFrame.classList.toggle('gears-active', isGearTab);
+            potionInventoryFrame.classList.toggle('plc-equipped', isPoleDeviceEnabled);
+            const backgroundSrc = isGearTab ? 'assets/plcinv.png' : 'assets/potion_ui.png';
+            if (potionInventoryBackground.getAttribute('src') !== backgroundSrc) {
+                potionInventoryBackground.src = backgroundSrc;
+                potionInventoryBackground.alt = isGearTab ? 'Gear inventory' : 'Potion inventory';
+            }
+            plcGearItemButton.setAttribute('aria-pressed', String(selectedGearId === 'plc'));
+            plcGearSlotButton.setAttribute('aria-pressed', String(isPoleDeviceEnabled));
+            plcGearSlotButton.setAttribute(
+                'aria-label',
+                isPoleDeviceEnabled
+                    ? "Unequip Pole Light Core Device from the dummy's left hand"
+                    : "Equip Pole Light Core Device in the dummy's left hand"
+            );
+        }
+
+        function updatePotionInventory() {
+            document.querySelectorAll('.potion-item').forEach(button => {
+                const item = potionItems[button.dataset.potionId];
+                button.setAttribute('aria-label', `Select ${item.name}`);
+                button.setAttribute('aria-pressed', String(button.dataset.potionId === selectedPotionId));
+            });
+
+            const item = potionItems[selectedPotionId];
+            if (!item) {
+                potionUseAmount.value = '1';
+                potionUseAmount.disabled = true;
+                potionUseAmount.removeAttribute('max');
+                potionUseButton.disabled = true;
+                potionDescription.textContent = 'Select a potion to view its details.';
+                return;
+            }
+
+            if (Number.isFinite(item.count)) potionUseAmount.max = String(item.count);
+            else potionUseAmount.removeAttribute('max');
+            potionUseAmount.disabled = item.count === 0;
+            if (item.count === 0) potionUseAmount.value = '0';
+            const amount = Number(potionUseAmount.value);
+            potionUseButton.disabled = item.count === 0 ||
+                !Number.isInteger(amount) || amount < 1 ||
+                (Number.isFinite(item.count) && amount > item.count);
+            potionDescription.textContent = item.count === 0
+                ? `${item.description}\nNo potions remaining.`
+                : item.description;
+        }
+
+        function playPotionPreview() {
+            if (!selectedPotionId || !potionPreviewVideo.hasAttribute('src') ||
+                potionPreviewVideo.readyState < 2 ||
+                !inventoryPanels[1].overlay.classList.contains('open')) return;
+            if (potionPreviewVideo.paused) {
+                potionPreviewVideo.play().catch(error => {
+                    if (error.name !== 'AbortError') {
+                        console.error('Potion preview playback failed:', error);
+                    }
+                });
+            }
+        }
+        potionPreviewVideo.addEventListener('loadeddata', playPotionPreview);
+
+        function clearPotionPreview() {
+            potionPreviewVideo.pause();
+            potionPreviewVideo.removeAttribute('src');
+            potionPreviewVideo.load();
+            potionPreviewVideo.classList.remove('active');
+        }
+
+        function selectPotion(id) {
+            const item = potionItems[id];
+            if (!item) return;
+            selectedPotionId = id;
+            potionUseAmount.value = item.count > 0 ? '1' : '0';
+            updatePotionInventory();
+            if (item.video) {
+                if (potionPreviewVideo.getAttribute('src') !== item.video) {
+                    potionPreviewVideo.pause();
+                    potionPreviewVideo.src = item.video;
+                    potionPreviewVideo.load();
+                }
+                potionPreviewVideo.classList.add('active');
+                if (inventoryPanels[1].overlay.classList.contains('open')) playPotionPreview();
+            } else {
+                clearPotionPreview();
+            }
+        }
+
+        function selectPotionCategory(category) {
+            if (category === activePotionCategory) return;
+            activePotionCategory = category;
+            potionItemGrid.style.display = category === 'items' ? 'grid' : 'none';
+            document.querySelectorAll('.potion-category-tab').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.category === category));
+            });
+            selectedPotionId = null;
+            selectedGearId = null;
+            clearPotionPreview();
+            updatePoleGearInventoryUI();
+            updatePotionInventory();
+        }
+
+        function useSelectedPotion() {
+            const item = potionItems[selectedPotionId];
+            const amount = Number(potionUseAmount.value);
+            if (!item) {
+                potionDescription.textContent = 'Select a potion first.';
+                return;
+            }
             if (isCinematicPlaying) {
-                video.pause();
-                video.dispatchEvent(new Event('ended'));
+                potionDescription.textContent = 'Wait for the current cutscene to finish before using a potion.';
+                return;
+            }
+            const rollCount = item.rollsPerUse * amount;
+            if (!Number.isInteger(amount) || amount < 1 ||
+                (Number.isFinite(item.count) && amount > item.count) ||
+                !Number.isFinite(rollCount)) {
+                potionDescription.textContent = 'Enter a valid positive whole number of potions.';
+                return;
+            }
+
+            runSim(rollCount, item.type, false);
+            if (Number.isFinite(item.count)) item.count -= amount;
+            updatePotionInventory();
+        }
+
+        document.querySelectorAll('.potion-item').forEach(button => {
+            button.addEventListener('click', () => selectPotion(button.dataset.potionId));
+        });
+        document.querySelectorAll('.potion-category-tab').forEach(button => {
+            button.addEventListener('click', () => selectPotionCategory(button.dataset.category));
+        });
+        plcGearItemButton.addEventListener('click', () => {
+            selectedGearId = selectedGearId === 'plc' ? null : 'plc';
+            plcGearStatus.textContent = selectedGearId
+                ? "Pole Light Core Device selected. Click the dummy's left hand to equip it."
+                : 'Pole Light Core Device deselected.';
+            updatePoleGearInventoryUI();
+        });
+        plcGearSlotButton.addEventListener('click', () => {
+            if (isPoleDeviceEnabled) {
+                setPoleDeviceEnabled(false);
+                plcGearStatus.textContent = 'Pole Light Core Device unequipped.';
+            } else if (selectedGearId === 'plc') {
+                setPoleDeviceEnabled(true);
+                plcGearStatus.textContent = "Pole Light Core Device equipped in the dummy's left hand.";
+            } else {
+                plcGearStatus.textContent = 'Select Pole Light Core Device before choosing the left-hand slot.';
+            }
+        });
+        potionUseAmount.addEventListener('input', updatePotionInventory);
+        potionUseButton.addEventListener('click', useSelectedPotion);
+        updatePoleGearInventoryUI();
+        updatePotionInventory();
+
+        function renderIllusionaryVideoTiles() {
+            visibleIllusionaryVideoTiles.forEach(canvas => {
+                if (!canvas.isConnected) {
+                    visibleIllusionaryVideoTiles.delete(canvas);
+                    return;
+                }
+                const isMeta = canvas.dataset.auraType === 'meta';
+                const source = isMeta ? metaVideoSource : illusionaryVideoSource;
+                if (source.readyState < 2) return;
+                const context = illusionaryVideoTileContexts.get(canvas);
+                const displayScale = isMeta ? META_FRAME_DISPLAY_SCALE : 1;
+                const frameWidth = canvas.width * displayScale;
+                const frameHeight = canvas.height * displayScale;
+                context.drawImage(
+                    source,
+                    (canvas.width - frameWidth) / 2,
+                    (canvas.height - frameHeight) / 2,
+                    frameWidth,
+                    frameHeight
+                );
+                const titleOverlay = isMeta ? metaTitleOverlay : illusionaryTitleOverlay;
+                if (titleOverlay.complete && titleOverlay.naturalWidth > 0) {
+                    const titleWidth = canvas.width * (isMeta ? 0.86 : 0.68);
+                    const titleHeight = titleWidth * titleOverlay.naturalHeight / titleOverlay.naturalWidth;
+                    context.drawImage(
+                        titleOverlay,
+                        (canvas.width - titleWidth) / 2,
+                        (canvas.height - titleHeight) / 2,
+                        titleWidth,
+                        titleHeight
+                    );
+                }
+            });
+            illusionaryVideoRenderFrame = requestAnimationFrame(renderIllusionaryVideoTiles);
+        }
+
+        function playAuraVideos() {
+            const sources = [illusionaryVideoSource, metaVideoSource]
+                .filter(source => source.hasAttribute('src'));
+            if (sources.length === 0) return;
+            sources.forEach(source => {
+                source.playbackRate = source === illusionaryVideoSource
+                    ? ILLUSIONARY_FRAME_PLAYBACK_RATE
+                    : 1;
+                if (!source.paused) return;
+                source.play().catch(error => {
+                    if (error.name !== 'AbortError') {
+                        console.error('Aura inventory video playback failed:', error);
+                    }
+                });
+            });
+            if (illusionaryVideoRenderFrame === null) {
+                illusionaryVideoRenderFrame = requestAnimationFrame(renderIllusionaryVideoTiles);
+            }
+        }
+
+        function createAuraVideoTile(auraType, auraIndex) {
+            const canvas = document.createElement('canvas');
+            canvas.className = 'aura-video-tile';
+            canvas.dataset.auraType = auraType;
+            canvas.dataset.auraIndex = String(auraIndex);
+            canvas.setAttribute('role', 'button');
+            canvas.setAttribute('tabindex', '0');
+            canvas.setAttribute('aria-label', `${auraType === 'meta' ? 'Meta' : 'Illusionary'} aura ${auraIndex + 1}`);
+            canvas.setAttribute('aria-pressed', 'false');
+            canvas.width = 180;
+            canvas.height = 180;
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error(`Could not create an ${auraType} video tile canvas.`);
+            illusionaryVideoTileContexts.set(canvas, context);
+            illusionaryVideoGrid.appendChild(canvas);
+            if (illusionaryVideoTileObserver) illusionaryVideoTileObserver.observe(canvas);
+            else visibleIllusionaryVideoTiles.add(canvas);
+        }
+
+        function sortAuraVideoTiles() {
+            [
+                { type: 'illusionary', records: illusionaryAuraRecords },
+                { type: 'meta', records: metaAuraRecords }
+            ].forEach(({ type, records }) => {
+                const tiles = Array.from(illusionaryVideoGrid.querySelectorAll(`[data-aura-type="${type}"]`));
+                tiles.sort((left, right) => {
+                    const leftRoll = records[Number(left.dataset.auraIndex)]?.roll ?? -Infinity;
+                    const rightRoll = records[Number(right.dataset.auraIndex)]?.roll ?? -Infinity;
+                    return rightRoll - leftRoll;
+                });
+                tiles.forEach(tile => illusionaryVideoGrid.appendChild(tile));
+            });
+        }
+
+        function selectIllusionaryAura(canvas) {
+            const isMeta = canvas.dataset.auraType === 'meta';
+            const records = isMeta ? metaAuraRecords : illusionaryAuraRecords;
+            const record = records[Number(canvas.dataset.auraIndex)];
+            if (!record) return;
+            illusionaryVideoGrid.querySelectorAll('.aura-video-tile').forEach(tile => {
+                tile.setAttribute('aria-pressed', String(tile === canvas));
+            });
+            auraRoll.textContent = record.roll.toLocaleString('en-US');
+            auraTime.textContent = formatDiscoveryTime(record.discoveredAt);
+            illusionaryAuraTitle.classList.toggle('selected', !isMeta);
+            metaAuraTitle.classList.toggle('selected', isMeta);
+            illusionaryAuraTitle.setAttribute('aria-hidden', String(isMeta));
+            metaAuraTitle.setAttribute('aria-hidden', String(!isMeta));
+            auraInfo.classList.add('selected');
+            auraInfo.setAttribute('aria-hidden', 'false');
+        }
+
+        illusionaryVideoGrid.addEventListener('click', event => {
+            const canvas = event.target.closest('.aura-video-tile');
+            if (canvas) selectIllusionaryAura(canvas);
+        });
+        illusionaryVideoGrid.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            const canvas = event.target.closest('.aura-video-tile');
+            if (!canvas) return;
+            event.preventDefault();
+            selectIllusionaryAura(canvas);
+        });
+
+        function showIllusionaryVideoTiles(tileCount) {
+            for (let i = 0; i < tileCount; i++) {
+                createAuraVideoTile('illusionary', illusionaryAuraRecords.length + i);
+            }
+            illusionaryVideoGrid.querySelectorAll('[data-aura-type="meta"]').forEach(tile => {
+                illusionaryVideoGrid.appendChild(tile);
+            });
+            if (!illusionaryVideoSource.hasAttribute('src')) {
+                illusionaryVideoSource.src = 'assets/c-plus-frame.mp4';
+                illusionaryVideoSource.load();
+            }
+            if (inventoryPanels[0].overlay.classList.contains('open')) playAuraVideos();
+        }
+
+        function showMetaVideoTiles(startIndex, tileCount) {
+            for (let i = 0; i < tileCount; i++) {
+                createAuraVideoTile('meta', startIndex + i);
+            }
+            if (!metaVideoSource.hasAttribute('src')) {
+                metaVideoSource.src = 'assets/c-frame.mp4';
+                metaVideoSource.load();
+            }
+            if (inventoryPanels[0].overlay.classList.contains('open')) playAuraVideos();
+        }
+
+        function addIllusionaryVideoTiles(hitCount, autoOpenInventory = true) {
+            if (hitCount <= 0) return;
+            if (autoOpenInventory) shouldOpenAuraInventory = true;
+            showIllusionaryVideoTiles(hitCount);
+        }
+
+        function addMetaAuraRecords(rollPositions, autoOpenInventory = true) {
+            const availableSlots = META_AURA_CAP - metaAuraRecords.length;
+            const storedRolls = rollPositions.slice(0, availableSlots);
+            if (storedRolls.length === 0) return;
+            const firstIndex = metaAuraRecords.length;
+            storedRolls.forEach(roll => {
+                metaAuraRecords.push({ roll, discoveredAt: new Date() });
+            });
+            showMetaVideoTiles(firstIndex, storedRolls.length);
+            sortAuraVideoTiles();
+            if (autoOpenInventory) shouldOpenAuraInventory = true;
+        }
+
+        function clearIllusionaryVideoTiles() {
+            if (illusionaryVideoRenderFrame !== null) {
+                cancelAnimationFrame(illusionaryVideoRenderFrame);
+                illusionaryVideoRenderFrame = null;
+            }
+            illusionaryVideoTileObserver?.disconnect();
+            visibleIllusionaryVideoTiles.clear();
+            illusionaryVideoTileContexts.clear();
+            illusionaryVideoGrid.replaceChildren();
+            illusionaryAuraRecords = [];
+            metaAuraRecords = [];
+            illusionaryAuraTitle.classList.remove('selected');
+            metaAuraTitle.classList.remove('selected');
+            illusionaryAuraTitle.setAttribute('aria-hidden', 'true');
+            metaAuraTitle.setAttribute('aria-hidden', 'true');
+            auraInfo.classList.remove('selected');
+            auraInfo.setAttribute('aria-hidden', 'true');
+            auraRoll.textContent = '';
+            auraTime.textContent = '';
+            shouldOpenAuraInventory = false;
+            [illusionaryVideoSource, metaVideoSource].forEach(source => {
+                source.pause();
+                source.removeAttribute('src');
+                source.load();
+            });
+        }
+
+        function openInventory(panel) {
+            inventoryPanels.forEach(otherPanel => {
+                if (otherPanel !== panel && otherPanel.overlay.classList.contains('open')) {
+                    closeInventory(otherPanel);
+                }
+            });
+            panel.overlay.classList.add('open');
+            panel.overlay.setAttribute('aria-hidden', 'false');
+            panel.toggle.setAttribute('aria-expanded', 'true');
+            panel.close.focus();
+            if (panel === inventoryPanels[0]) playAuraVideos();
+            if (panel === inventoryPanels[1]) playPotionPreview();
+        }
+
+        function closeInventory(panel) {
+            if (panel === inventoryPanels[0]) {
+                illusionaryVideoSource.pause();
+                metaVideoSource.pause();
+                if (illusionaryVideoRenderFrame !== null) {
+                    cancelAnimationFrame(illusionaryVideoRenderFrame);
+                    illusionaryVideoRenderFrame = null;
+                }
+            }
+            if (panel === inventoryPanels[1]) potionPreviewVideo.pause();
+            panel.overlay.classList.remove('open');
+            panel.overlay.setAttribute('aria-hidden', 'true');
+            panel.toggle.setAttribute('aria-expanded', 'false');
+            panel.toggle.focus();
+        }
+
+        inventoryPanels.forEach(panel => {
+            panel.toggle.addEventListener('click', () => openInventory(panel));
+            panel.close.addEventListener('click', () => closeInventory(panel));
+        });
+
+        function openSettings() {
+            inventoryPanels.forEach(panel => {
+                if (panel.overlay.classList.contains('open')) closeInventory(panel);
+            });
+            settingsMenuDialog.hidden = false;
+            settingsRarityDialog.hidden = true;
+            settingsOverlay.classList.add('open');
+            settingsOverlay.setAttribute('aria-hidden', 'false');
+            settingsButton.setAttribute('aria-expanded', 'true');
+            settingsOpenRarityButton.focus();
+        }
+
+        function closeSettings() {
+            settingsOverlay.classList.remove('open');
+            settingsOverlay.setAttribute('aria-hidden', 'true');
+            settingsButton.setAttribute('aria-expanded', 'false');
+            settingsButton.focus();
+        }
+
+        settingsButton.addEventListener('click', openSettings);
+        document.getElementById('settings-menu-close').addEventListener('click', closeSettings);
+        document.getElementById('settings-rarity-close').addEventListener('click', closeSettings);
+        settingsOpenRarityButton.addEventListener('click', () => {
+            settingsMenuDialog.hidden = true;
+            settingsRarityDialog.hidden = false;
+            cutsceneSkipRarityInput.value = String(cutsceneSkipRarity);
+            cutsceneSkipRarityInput.focus();
+        });
+        cutsceneSkipRarityInput.addEventListener('input', () => {
+            if (cutsceneSkipRarityInput.value === '') {
+                cutsceneSkipRarity = 0;
+                return;
+            }
+            const value = Number(cutsceneSkipRarityInput.value);
+            if (Number.isFinite(value) && Number.isInteger(value) && value >= 0) {
+                cutsceneSkipRarity = value;
             }
         });
 
+        function skipCutscene() {
+            if (!isCinematicPlaying || isCutsceneEnding) return;
+            video.pause();
+            video.dispatchEvent(new Event('ended'));
+        }
+
+        document.getElementById('skip-hint').addEventListener('click', event => {
+            event.stopPropagation();
+            skipCutscene();
+        });
+
         cinematicOverlay.ondblclick = function(e) {};
-
-        function openSelectionPage() {
-            document.getElementById('selection-page').style.display = 'flex';
-            document.getElementById('entry-overlay').style.display = 'none';
-            updateSelectionStatusPage();
-        }
-
-        function closeSelectionPage() {
-            document.getElementById('selection-page').style.display = 'none';
-            document.getElementById('entry-overlay').style.display = 'flex';
-        }
-
-        function filterSelections() {
-            const search = document.getElementById('search-input').value.toLowerCase();
-            const biomeBtns = document.querySelectorAll('#biome-grid-page .entry-btn');
-            const merchantBtns = document.querySelectorAll('#merchant-grid-page .entry-btn');
-            
-            biomeBtns.forEach(btn => {
-                const text = btn.textContent.toLowerCase();
-                btn.style.display = text.includes(search) ? '' : 'none';
-            });
-            
-            merchantBtns.forEach(btn => {
-                const text = btn.textContent.toLowerCase();
-                btn.style.display = text.includes(search) ? '' : 'none';
-            });
-        }
-
-        function toggleBiomePage(biome) {
-            const target = document.querySelector(`#biome-grid-page .entry-btn[data-biome="${biome}"]`);
-            if (selectedBiomes.has(biome)) {
-                selectedBiomes.delete(biome);
-                target.classList.remove('selected');
-            } else {
-                selectedBiomes.add(biome);
-                target.classList.add('selected');
-            }
-            updateSelectionStatusPage();
-        }
-
-        function toggleMerchantPage(merchant) {
-            const target = document.querySelector(`#merchant-grid-page .entry-btn[data-merchant="${merchant}"]`);
-            if (selectedMerchants.has(merchant)) {
-                selectedMerchants.delete(merchant);
-                target.classList.remove('selected');
-            } else {
-                selectedMerchants.add(merchant);
-                target.classList.add('selected');
-            }
-            updateSelectionStatusPage();
-        }
-
-        function updateSelectionStatusPage() {
-            const status = document.getElementById('selection-status-page');
-            const startHuntingBtn = document.getElementById('start-hunting-btn');
-            let parts = [];
-            if (selectedBiomes.size > 0) {
-                parts.push(`BIOMES: ${Array.from(selectedBiomes).join(', ')}`);
-            }
-            if (selectedMerchants.size > 0) {
-                parts.push(`MERCHANTS: ${Array.from(selectedMerchants).join(', ')}`);
-            }
-            if (parts.length === 0) {
-                status.innerHTML = 'No selections made';
-                startHuntingBtn.style.display = 'none';
-            } else {
-                status.innerHTML = parts.map(p => `<span class="status-item">${p}</span>`).join(' ');
-                startHuntingBtn.style.display = 'block';
-            }
-        }
-
-        // ===== Biome/Merchant hunting is not live yet — show a "Coming soon" popup. =====
-        function startHunting() {
-            showComingSoon();
-        }
-
-        function showComingSoon() {
-            document.getElementById("coming-soon-popup").style.display = "flex";
-        }
-
-        function hideComingSoon(e) {
-            // Only close when clicking the backdrop or the OK button (not the box interior).
-            if (e && e.target && e.target.classList && e.target.classList.contains("cs-box")) return;
-            document.getElementById("coming-soon-popup").style.display = "none";
-        }
-
 
         function applyPoleBonus(originalCount) {
             if (!isPoleDeviceEnabled) return originalCount;
@@ -1103,22 +1641,9 @@
             return originalCount + extraRolls;
         }
 
-        function togglePoleDevice() {
-            isPoleDeviceEnabled = !isPoleDeviceEnabled;
-            const btn = document.getElementById('pole-device-btn');
-            const statusSpan = document.getElementById('pole-status');
-            const led = document.getElementById('pole-led');
-            if (isPoleDeviceEnabled) {
-                btn.classList.add('active');
-                statusSpan.innerText = "On";
-                statusSpan.classList.replace('text-white/60', 'text-pink-400');
-                led.className = "w-2 md:w-3 h-2 md:h-3 rounded-full bg-gradient-to-r from-pink-500 to-blue-500 shadow-[0_0_10px_#ff69b4]";
-            } else {
-                btn.classList.remove('active');
-                statusSpan.innerText = "Off";
-                statusSpan.classList.replace('text-pink-400', 'text-white/60');
-                led.className = "w-2 md:w-3 h-2 md:h-3 rounded-full bg-slate-700 shadow-none";
-            }
+        function setPoleDeviceEnabled(enabled) {
+            isPoleDeviceEnabled = enabled;
+            updatePoleGearInventoryUI();
         }
 
         function toggleFullscreen() {
@@ -1188,54 +1713,37 @@
             document.getElementById('entry-overlay').style.opacity = '0';
             setTimeout(() => { 
                 document.getElementById('entry-overlay').style.display = 'none'; 
+                document.body.classList.add('simulator-active');
                 bgm.play().catch(() => {}); 
             }, 500);
         }
 
+        function formatDiscoveryTime(date) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            }).formatToParts(date);
+            const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+            return `${values.month} ${values.day}, ${values.year} ${values.hour}:${values.minute} ${values.dayPeriod}`;
+        }
+
         function addLogEntry(type, rollAt, serialNumber) {
             if (type !== 'illusionary') return;
-            const formattedRolls = rollAt.toLocaleString();
+            const formattedRolls = rollAt.toLocaleString('en-US');
+            illusionaryAuraRecords.push({
+                roll: rollAt,
+                discoveredAt: new Date()
+            });
+            sortAuraVideoTiles();
             logEntries.unshift({ serial: serialNumber, roll: formattedRolls });
             if (logEntries.length > 5) logEntries.pop();
             rollLog.innerHTML = logEntries.map(entry => 
                 `<div class="log-entry">#${entry.serial} ILLUSIONARY AT ${entry.roll} ROLLS</div>`
             ).join('');
-        }
-
-        function toggleCinematicMode(type) {
-            if (type === 'illusionary') {
-                isIllusionaryCinematicEnabled = !isIllusionaryCinematicEnabled;
-                const btn = document.getElementById('cinematic-illusion-btn');
-                const statusSpan = document.getElementById('cine-illusion-status');
-                const led = document.getElementById('cine-illusion-led');
-                if (isIllusionaryCinematicEnabled) {
-                    btn.classList.add('active');
-                    statusSpan.innerText = "On";
-                    statusSpan.classList.replace('text-white/40', 'text-white/80');
-                    led.className = "right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-white shadow-[0_0_8px_#ffffff]";
-                } else {
-                    btn.classList.remove('active');
-                    statusSpan.innerText = "Off";
-                    statusSpan.classList.replace('text-white/80', 'text-white/40');
-                    led.className = "right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-gray-500 shadow-none";
-                }
-            } else if (type === 'meta') {
-                isMetaCinematicEnabled = !isMetaCinematicEnabled;
-                const btn = document.getElementById('cinematic-meta-btn');
-                const statusSpan = document.getElementById('cine-meta-status');
-                const led = document.getElementById('cine-meta-led');
-                if (isMetaCinematicEnabled) {
-                    btn.classList.add('active');
-                    statusSpan.innerText = "On";
-                    statusSpan.classList.replace('text-white/40', 'text-white/80');
-                    led.className = "right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-white shadow-[0_0_8px_#ffffff]";
-                } else {
-                    btn.classList.remove('active');
-                    statusSpan.innerText = "Off";
-                    statusSpan.classList.replace('text-white/80', 'text-white/40');
-                    led.className = "right-side-led w-2.5 md:w-3.5 h-2.5 md:h-3.5 rounded-full bg-gray-500 shadow-none";
-                }
-            }
         }
 
         function queueAura(type, rollNumber) {
@@ -1252,6 +1760,10 @@
 
             if (auraQueue.length === 0) {
                 isProcessingAura = false;
+                if (shouldOpenAuraInventory) {
+                    shouldOpenAuraInventory = false;
+                    openInventory(inventoryPanels[0]);
+                }
                 return;
             }
 
@@ -1261,14 +1773,7 @@
             const auraRoll = next.rollNumber;
             const isMeta = (aura === 'meta');
 
-            // MONARCH : POSEIDON — secret aura. Always plays its cutscene (unskippable,
-            // unmutable), preceded by a 1.5s fade to pitch black. Cannot be disabled.
-            if (aura === 'monarch') {
-                playMonarchCutscene(auraRoll);
-                return;
-            }
-
-            const cutsceneEnabled = isMeta ? isMetaCinematicEnabled : isIllusionaryCinematicEnabled;
+            const cutsceneEnabled = (isMeta ? META_ODDS : ILLUSIONARY_ODDS) > cutsceneSkipRarity;
 
             if (cutsceneEnabled) {
                 playCutscene(isMeta, auraRoll);
@@ -1279,193 +1784,91 @@
         }
         
         function playCutscene(isMeta, rollNumber) {
-            isCinematicPlaying = true; 
+            isCinematicPlaying = true;
+            isCutsceneEnding = false;
             bgm.pause();
+            illusionarySFX.pause();
+            illusionarySFX.currentTime = 0;
             
             document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.add('ui-hidden'));
             cinematicOverlay.style.display = 'block';
             cinematicOverlay.offsetHeight;
             
-            setTimeout(async () => {
-                cinematicOverlay.style.opacity = '1'; 
-                video.muted = false; 
-                video.volume = sfxVolume; 
-                
-                const metaUrl = "https://files.catbox.moe/8ogtw5.mp4";
-                const illusionUrl = "https://files.catbox.moe/zs3y1x.mp4";
-                
-                video.pause();
-                video.currentTime = 0;
-                video.src = isMeta ? metaUrl : illusionUrl;
-                video.load();
-                
-                const playPromise = video.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(error => {
-                        console.warn("Playback prevented, retrying with mute:", error);
-                        video.muted = true;
-                        video.play().catch(e => console.warn("Still failed:", e));
-                    });
-                }
-                
-                let timeoutId = setTimeout(() => {
-                    if (isCinematicPlaying && (video.duration === 0 || video.readyState < 2)) {
-                        video.dispatchEvent(new Event('ended'));
-                    }
-                }, 5000);
-                
-                video.onended = () => {
-                    clearTimeout(timeoutId);
-                    cinematicOverlay.style.opacity = '0';
-                    setTimeout(() => {
-                        cinematicOverlay.style.display = 'none';
-                        document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
-                        bgm.play().catch(() => {}); 
-                        isCinematicPlaying = false;
-                        showRareTitle(isMeta ? 'meta' : 'illusionary');
-                        processAura();
-                    }, 500);
-                };
-                
-                video.onerror = () => {
-                    clearTimeout(timeoutId);
-                    video.dispatchEvent(new Event('ended'));
-                };
-            }, 80);
-        }
+            cinematicOverlay.style.opacity = '1';
 
-        // Secret aura MONARCH : POSEIDON — fade to pitch black over 1.5s, then play an
-        // UNSKIPPABLE, UNMUTABLE cutscene with audio.
-        function playMonarchCutscene(rollNumber) {
-            isCinematicPlaying = true;
-            isMonarchPlaying = true;
-            bgm.pause();
+            const metaUrl = "https://files.catbox.moe/8ogtw5.mp4";
+            const illusionUrl = "assets/illusionary-cutscene.mp4";
 
-            // Hide UI and the skip hint (this cutscene cannot be skipped).
-            document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.add('ui-hidden'));
-            document.getElementById('skip-hint').style.display = 'none';
-
-            // Preload the monarch video under cover of the fade.
             video.pause();
             video.currentTime = 0;
-            video.src = MONARCH_CUTSCENE_URL;
+            video.src = isMeta ? metaUrl : illusionUrl;
             video.load();
+            video.defaultMuted = false;
+            video.muted = false;
+            video.volume = sfxVolume;
 
-            // Start the 1.5s fade to pitch black.
-            const fade = document.getElementById('fade-black');
-            fade.classList.remove('fading');
-            fade.style.display = 'block';
-            fade.style.opacity = '';
-            void fade.offsetHeight; // reflow at opacity 0 before transitioning
-            fade.classList.add('fading');
-
-            // After the fade completes, reveal + play the cutscene with audio.
-            setTimeout(() => {
-                cinematicOverlay.style.display = 'block';
-                cinematicOverlay.style.opacity = '1';
-                cinematicOverlay.offsetHeight;
-
-                video.muted = false; // unmutable
-                video.volume = 1;    // full audio
-
-                const playPromise = video.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(err => {
-                        console.warn('Monarch playback prevented, retrying (still unmuted):', err);
-                        video.muted = false;
-                        video.play().catch(e => console.warn('Monarch still failed:', e));
-                    });
-                }
-
-                // Drop the black cover so the video shows (both are black — no flash).
-                setTimeout(() => {
-                    fade.classList.remove('fading');
-                    fade.style.display = 'none';
-                }, 120);
-
-                // Fallback end if the video never loads.
-                if (monarchTimeout) clearTimeout(monarchTimeout);
-                monarchTimeout = setTimeout(() => {
-                    if (isMonarchPlaying && (video.duration === 0 || video.readyState < 2)) {
-                        video.dispatchEvent(new Event('ended'));
-                    }
-                }, 8000);
-
-                video.onended = () => {
-                    clearTimeout(monarchTimeout);
-                    cinematicOverlay.style.opacity = '0';
-                    setTimeout(() => {
-                        cinematicOverlay.style.display = 'none';
-                        document.getElementById('skip-hint').style.display = '';
-                        document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
-                        bgm.play().catch(() => {});
-                        isCinematicPlaying = false;
-                        isMonarchPlaying = false;
-                        showRareTitle('monarch');
-                        processAura();
-                    }, 500);
-                };
-
-                video.onerror = () => {
-                    clearTimeout(monarchTimeout);
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.warn("Cutscene playback failed:", error);
                     video.dispatchEvent(new Event('ended'));
-                };
-            }, 1500);
+                });
+            }
+
+            let timeoutId = setTimeout(() => {
+                if (isCinematicPlaying && (video.duration === 0 || video.readyState < 2)) {
+                    video.dispatchEvent(new Event('ended'));
+                }
+            }, 5000);
+
+            video.onended = () => {
+                if (isCutsceneEnding) return;
+                isCutsceneEnding = true;
+                clearTimeout(timeoutId);
+                cinematicOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    cinematicOverlay.style.display = 'none';
+                    document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
+                    bgm.play().catch(() => {});
+                    isCinematicPlaying = false;
+                    if (inventoryPanels[1].overlay.classList.contains('open')) playPotionPreview();
+                    showRareTitle(isMeta ? 'meta' : 'illusionary', false);
+                    processAura();
+                }, 500);
+            };
+
+            video.onerror = () => {
+                clearTimeout(timeoutId);
+                video.dispatchEvent(new Event('ended'));
+            };
         }
 
         function clearDisplay() {
-            const dw = document.getElementById('display-window'), oc = document.getElementById('odds-container');
+            const dw = document.getElementById('display-window');
             dw.classList.add('opacity-0', 'scale-95'); dw.classList.remove('opacity-100', 'scale-100');
-            oc.classList.add('opacity-0'); oc.classList.remove('opacity-100');
-            if (flickerInterval) { clearInterval(flickerInterval); flickerInterval = null; }
             isShowingRare = false;
         }
 
         let isShowingRare = false;
         let rareTimeout = null;
-        function showRareTitle(type) {
+        function showRareTitle(type, playAuraSFX = true) {
             if (isShowingRare) return;
             isShowingRare = true;
             
-            const mainOutput = document.getElementById('main-output'), 
-                  displayWindow = document.getElementById('display-window');
-            const oddsEl = document.getElementById('odds-text');
+            const mainOutput = document.getElementById('main-output');
+            const isMeta = type === 'meta';
+            const titleSource = isMeta ? 'assets/metatitle.png' : 'assets/illutitle.png';
+            const titleAlt = isMeta ? 'Meta, 1 in 10,000' : 'Illusionary, 1 in 10,000,000';
+            mainOutput.innerHTML = `<img class="rare-result-image" src="${titleSource}" alt="${titleAlt}">`;
+            mainOutput.className = "w-full";
             
-            if (type === 'meta') {
-                mainOutput.innerHTML = "meta".split('').map(char => `<span class="flicker-char">${char}</span>`).join('');
-                mainOutput.className = "text-3xl md:text-7xl meta-relic w-full";
-                oddsEl.innerText = "1 IN 10,000";
-                oddsEl.classList.add('odds-text');
-            } else if (type === 'monarch') {
-                mainOutput.innerHTML = "MONARCH : POSEIDON".split('').map(char => `<span class="flicker-char">${char === ' ' ? '&nbsp;' : char}</span>`).join('');
-                mainOutput.className = "text-2xl md:text-6xl monarch-relic w-full";
-                oddsEl.innerText = "1 IN 3,800,000,000";
-                oddsEl.classList.add('odds-text');
-            } else {
-                mainOutput.innerHTML = "illusionary".split('').map(char => `<span class="flicker-char">${char}</span>`).join('');
-                mainOutput.className = "text-3xl md:text-7xl illusionary-relic w-full";
-                oddsEl.innerText = "1 IN 10,000,000";
-                oddsEl.classList.add('odds-text');
-            }
-            
-            document.getElementById('odds-container').classList.remove('opacity-0');
-            document.getElementById('odds-container').classList.add('opacity-100');
-            
-            if (flickerInterval) clearInterval(flickerInterval);
-            flickerInterval = setInterval(() => {
-                if (type === 'meta' || type === 'monarch') {
-                    const chars = mainOutput.querySelectorAll('.flicker-char');
-                    chars.forEach(c => c.classList.remove('flicker-blue'));
-                } else {
-                    const chars = mainOutput.querySelectorAll('.flicker-char');
-                    chars.forEach(c => c.classList.remove('flicker-blue'));
-                    const rand = Math.floor(Math.random() * chars.length);
-                    if (chars[rand]) chars[rand].classList.add('flicker-blue');
-                }
-            }, 280);
-            
+            const displayWindow = document.getElementById('display-window');
             displayWindow.className = "opacity-100 transform scale-100 transition-all duration-300 w-full";
-            illusionarySFX.currentTime = 0; illusionarySFX.volume = sfxVolume; illusionarySFX.play().catch(() => {});
+            if (playAuraSFX) {
+                illusionarySFX.currentTime = 0;
+                illusionarySFX.volume = sfxVolume;
+                illusionarySFX.play().catch(error => console.warn('Aura sound effect playback failed:', error));
+            }
             
             const flash = document.getElementById('flash');
             flash.classList.remove('glitch-flash', 'trans-flash');
@@ -1498,24 +1901,33 @@
             return Math.max(0, Math.floor(z0 * stdDev + lambda));
         }
 
-        function runSim(rawCount, potionType = null) {
+        function runSim(rawCount, potionType = null, autoOpenAuraInventory = true) {
             if (isCinematicPlaying) return;
             let count = applyPoleBonus(rawCount);
             
             if (count > 1) {
                 const mHits = getHitCount(count, 1/META_ODDS);
                 const iHits = getHitCount(count, 1/ILLUSIONARY_ODDS);
-                const monarchHits = getHitCount(count, 1/MONARCH_ODDS);
 
                 let illusionarySerialStart = hits + 1;
 
-                for(let i = 0; i < mHits; i++) metaHitsCount++;
+                metaHitsCount += mHits;
+                if (mHits > 0) {
+                    const trackedMetaHits = Math.min(mHits, META_AURA_CAP - metaAuraRecords.length);
+                    const metaRollPositions = [];
+                    for (let i = 0; i < trackedMetaHits; i++) {
+                        metaRollPositions.push(rolls + 1 + Math.floor(Math.random() * count));
+                    }
+                    metaRollPositions.sort((a, b) => a - b);
+                    addMetaAuraRecords(metaRollPositions, autoOpenAuraInventory);
+                }
 
                 // Generate the roll positions for all illusionary hits in this batch, then
                 // sort them ascending so the Nth serial always lands at the Nth-earliest roll.
                 // Without sorting, random rollAt values make higher serials show lower roll
                 // numbers than earlier serials (the out-of-order bug on large roll counts).
                 if (iHits > 0) {
+                    addIllusionaryVideoTiles(iHits, autoOpenAuraInventory);
                     const rollPositions = [];
                     for (let i = 0; i < iHits; i++) {
                         rollPositions.push(rolls + 1 + Math.floor(Math.random() * count));
@@ -1533,10 +1945,7 @@
                 
                 let topAura = null;
                 let topAuraRoll = null;
-                if (monarchHits > 0) {
-                    topAura = 'monarch';
-                    topAuraRoll = rolls - count + Math.floor(Math.random() * count);
-                } else if (iHits > 0) {
+                if (iHits > 0) {
                     topAura = 'illusionary';
                     topAuraRoll = rolls - count + Math.floor(Math.random() * count);
                 } else if (mHits > 0) {
@@ -1559,14 +1968,17 @@
                 }
             } else {
                 rolls++;
-                let rolledMonarch = Math.random() < 1/MONARCH_ODDS;
-                let rolledMeta = !rolledMonarch && Math.random() < 1/META_ODDS;
-                let rolledIllusion = !rolledMonarch && !rolledMeta && Math.random() < 1/ILLUSIONARY_ODDS;
+                let rolledMeta = Math.random() < 1/META_ODDS;
+                let rolledIllusion = !rolledMeta && Math.random() < 1/ILLUSIONARY_ODDS;
 
-                if (rolledMonarch || rolledMeta || rolledIllusion) {
-                    if (rolledMeta) metaHitsCount++;
+                if (rolledMeta || rolledIllusion) {
+                    if (rolledMeta) {
+                        metaHitsCount++;
+                        addMetaAuraRecords([rolls], autoOpenAuraInventory);
+                    }
                     if (rolledIllusion) {
                         hits++;
+                        addIllusionaryVideoTiles(1, autoOpenAuraInventory);
                         addLogEntry('illusionary', rolls, hits);
                     }
                     updateUI();
@@ -1577,7 +1989,7 @@
                         isShowingRare = false;
                     }
 
-                    let auraType = rolledMonarch ? 'monarch' : (rolledIllusion ? 'illusionary' : (rolledMeta ? 'meta' : null));
+                    let auraType = rolledIllusion ? 'illusionary' : (rolledMeta ? 'meta' : null);
                     if (auraType) {
                         queueAura(auraType, rolls);
                     }
@@ -1627,8 +2039,7 @@
         function updateSFXVolume(v) {
             sfxVolume = v/100;
             illusionarySFX.volume = sfxVolume;
-            // The MONARCH : POSEIDON cutscene is unmutable — don't let the SFX slider touch it.
-            if (!isMonarchPlaying) video.volume = sfxVolume;
+            video.volume = sfxVolume;
         }
         function updateBGMVolume(v) { bgmVolume = v/100; bgm.volume = bgmVolume; }
 
@@ -1637,12 +2048,8 @@
             if (isAutoRolling) toggleAutoRoll();
             auraQueue = [];
             isProcessingAura = false;
-            if (monarchTimeout) { clearTimeout(monarchTimeout); monarchTimeout = null; }
-            const fadeBlackEl = document.getElementById('fade-black');
-            fadeBlackEl.classList.remove('fading');
-            fadeBlackEl.style.display = 'none';
+            clearIllusionaryVideoTiles();
             document.getElementById('skip-hint').style.display = '';
-            isMonarchPlaying = false;
             if (isCinematicPlaying) {
                 video.pause();
                 video.currentTime = 0;
@@ -1652,6 +2059,7 @@
                     document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
                     bgm.play().catch(() => {});
                     isCinematicPlaying = false;
+                    if (inventoryPanels[1].overlay.classList.contains('open')) playPotionPreview();
                 }, 100);
             }
             if (isShowingRare) {
@@ -1663,7 +2071,14 @@
             updateUI();
         }
 
-        window.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'r') resetProgress(); });
+        window.addEventListener('keydown', event => {
+            const key = event.key.toLowerCase();
+            if (key === 'r') resetProgress();
+            else if (key === 's' && isCinematicPlaying && !event.repeat) {
+                event.preventDefault();
+                skipCutscene();
+            }
+        });
         
         const container = document.getElementById('grid-container');
         setInterval(() => {
