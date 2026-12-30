@@ -97,14 +97,12 @@
             color: rgba(255, 255, 255, 0.7); font-size: 16px; text-transform: uppercase;
             letter-spacing: 0.2em; pointer-events: auto; z-index: 510;
             background: rgba(0,0,0,0.6); padding: 12px 28px;
-            border: 2px solid rgba(255,255,255,0.3); border-radius: 40px;
+            border: 0; border-radius: 40px;
             cursor: pointer; font-weight: 700; backdrop-filter: blur(4px);
             transition: all 0.2s ease;
         }
         #skip-hint:hover {
             background: rgba(255,255,255,0.15);
-            border-color: white;
-            box-shadow: 0 0 30px rgba(255,255,255,0.2);
         }
         #inventory-button-stack {
             position: fixed;
@@ -602,15 +600,8 @@
             animation: aura-new-flash 900ms ease-in-out infinite;
         }
         @keyframes aura-new-flash {
-            0%, 100% { filter: brightness(0.78); }
-            50% { filter: brightness(1.08); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .aura-video-tile.new-aura {
-                animation: none;
-                outline: 2px solid rgba(255, 255, 255, 0.75);
-                outline-offset: -2px;
-            }
+            0%, 100% { opacity: 0.4; filter: brightness(0.55); }
+            50% { opacity: 1; filter: brightness(1.15); }
         }
         .aura-video-tile:focus-visible {
             outline: 2px solid #fff;
@@ -750,7 +741,6 @@
             border: 1px solid white;
         }
         .ui-hidden { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.5s ease; }
-        #ui-center { z-index: 550; }
         #roll-log {
             font-family: 'JetBrains Mono', monospace; font-size: 10px;
             color: rgba(255, 255, 255, 0.8);
@@ -879,9 +869,10 @@
             pointer-events: none;
             z-index: 1;
         }
-        #ui-hud, #ui-bottom, #ui-center {
+        #ui-hud, #ui-bottom {
             z-index: 10;
         }
+        #ui-center { z-index: 1250; }
         @media (max-width: 768px) {
             .roll-btn {
                 font-size: 12px;
@@ -1109,6 +1100,8 @@
         let illusionaryAuraRecords = [];
         let metaAuraRecords = [];
         let auraQueue = [];
+        let nextAuraBatchId = 0;
+        let activeAuraBatchId = null;
         let isProcessingAura = false;
         let isFullscreen = false;
         let shouldOpenAuraInventory = false;
@@ -1658,6 +1651,9 @@
 
         function skipCutscene() {
             if (!isCinematicPlaying || isCutsceneEnding) return;
+            if (activeAuraBatchId !== null) {
+                auraQueue = auraQueue.filter(event => event.batchId !== activeAuraBatchId);
+            }
             video.pause();
             video.dispatchEvent(new Event('ended'));
         }
@@ -1780,8 +1776,8 @@
             ).join('');
         }
 
-        function queueAura(type, rollNumber) {
-            auraQueue.push({ type, rollNumber });
+        function queueAura(type, rollNumber, batchId) {
+            auraQueue.push({ type, rollNumber, batchId });
             if (!isProcessingAura && !isCinematicPlaying) {
                 isProcessingAura = true;
                 processAura();
@@ -1798,6 +1794,7 @@
 
             if (auraQueue.length === 0) {
                 isProcessingAura = false;
+                activeAuraBatchId = null;
                 if (shouldOpenAuraInventory) {
                     shouldOpenAuraInventory = false;
                     openInventory(inventoryPanels[0]);
@@ -1807,6 +1804,7 @@
 
             isProcessingAura = true;
             const next = auraQueue.shift();
+            activeAuraBatchId = next.batchId;
             const aura = next.type;
             const auraRoll = next.rollNumber;
             const isMeta = (aura === 'meta');
@@ -1825,8 +1823,14 @@
             bgm.pause();
             illusionarySFX.pause();
             illusionarySFX.currentTime = 0;
+
+            if (isShowingRare) {
+                clearDisplay();
+                if (rareTimeout) clearTimeout(rareTimeout);
+                isShowingRare = false;
+            }
             
-            document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.add('ui-hidden'));
+            document.querySelectorAll('#ui-hud, #ui-bottom, #ui-center, #grid-container').forEach(el => el.classList.add('ui-hidden'));
             cinematicOverlay.style.display = 'block';
             cinematicOverlay.offsetHeight;
             
@@ -1864,9 +1868,10 @@
                 cinematicOverlay.style.opacity = '0';
                 setTimeout(() => {
                     cinematicOverlay.style.display = 'none';
-                    document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
+                    document.querySelectorAll('#ui-hud, #ui-bottom, #ui-center, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
                     bgm.play().catch(() => {});
                     isCinematicPlaying = false;
+                    activeAuraBatchId = null;
                     if (inventoryPanels[1].overlay.classList.contains('open')) playPotionPreview();
                     showRareTitle(isMeta ? 'meta' : 'illusionary', false);
                     processAura();
@@ -1887,7 +1892,11 @@
 
         let isShowingRare = false;
         let rareTimeout = null;
-        function showRareTitle(type, playAuraSFX = true) {
+        function showRareTitle(type, playAuraSFX = type === 'illusionary') {
+            if (type === 'meta') {
+                illusionarySFX.pause();
+                illusionarySFX.currentTime = 0;
+            }
             if (isShowingRare) return;
             isShowingRare = true;
             
@@ -1900,7 +1909,7 @@
             
             const displayWindow = document.getElementById('display-window');
             displayWindow.className = "opacity-100 transform scale-100 transition-all duration-300 w-full";
-            if (playAuraSFX) {
+            if (playAuraSFX && type === 'illusionary') {
                 illusionarySFX.currentTime = 0;
                 illusionarySFX.volume = sfxVolume;
                 illusionarySFX.play().catch(error => console.warn('Aura sound effect playback failed:', error));
@@ -1940,6 +1949,7 @@
         function runSim(rawCount, potionType = null, autoOpenAuraInventory = true) {
             if (isCinematicPlaying) return;
             let count = applyPoleBonus(rawCount);
+            const batchId = ++nextAuraBatchId;
             
             if (count > 1) {
                 const mHits = getHitCount(count, 1/META_ODDS);
@@ -2007,9 +2017,9 @@
                 cutsceneEvents.sort((a, b) => a.rollNumber - b.rollNumber);
 
                 if (cutsceneEvents.length > 0) {
-                    cutsceneEvents.forEach(event => queueAura(event.type, event.rollNumber));
+                    cutsceneEvents.forEach(event => queueAura(event.type, event.rollNumber, batchId));
                 } else if (topAura) {
-                    queueAura(topAura, topAuraRoll);
+                    queueAura(topAura, topAuraRoll, batchId);
                 } else {
                     const flash = document.getElementById('flash');
                     flash.classList.remove('glitch-flash', 'trans-flash');
@@ -2041,7 +2051,7 @@
 
                     let auraType = rolledIllusion ? 'illusionary' : (rolledMeta ? 'meta' : null);
                     if (auraType) {
-                        queueAura(auraType, rolls);
+                        queueAura(auraType, rolls, batchId);
                     }
                 } else {
                     updateUI();
@@ -2097,6 +2107,7 @@
             rolls = 0; hits = 0; metaHitsCount = 0;
             if (isAutoRolling) toggleAutoRoll();
             auraQueue = [];
+            activeAuraBatchId = null;
             isProcessingAura = false;
             clearIllusionaryVideoTiles();
             document.getElementById('skip-hint').style.display = '';
@@ -2106,7 +2117,7 @@
                 cinematicOverlay.style.opacity = '0';
                 setTimeout(() => {
                     cinematicOverlay.style.display = 'none';
-                    document.querySelectorAll('#ui-hud, #ui-bottom, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
+                    document.querySelectorAll('#ui-hud, #ui-bottom, #ui-center, #grid-container').forEach(el => el.classList.remove('ui-hidden'));
                     bgm.play().catch(() => {});
                     isCinematicPlaying = false;
                     if (inventoryPanels[1].overlay.classList.contains('open')) playPotionPreview();
