@@ -153,6 +153,7 @@
             justify-content: center;
             padding: 4vh 4vw;
             background: transparent;
+            pointer-events: none;
         }
         #settings-overlay.open {
             display: flex;
@@ -161,6 +162,7 @@
             position: relative;
             flex: none;
             background: #000;
+            pointer-events: auto;
         }
         .settings-menu-dialog {
             width: min(70vw, 55vh);
@@ -192,14 +194,6 @@
         #cutscene-skip-rarity:focus-visible {
             outline-color: rgba(255, 255, 255, 0.85);
             outline-offset: -2px;
-        }
-        #cutscene-skip-rarity::-webkit-inner-spin-button,
-        #cutscene-skip-rarity::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        #cutscene-skip-rarity {
-            -moz-appearance: textfield;
         }
         #settings-menu-close {
             top: 1%;
@@ -784,20 +778,18 @@
             margin-top: 8px;
         }
         .meta-stack-number {
-            margin-left: 28.25%;
-            width: max-content;
+            width: 100%;
             font-size: 20px;
             font-weight: 800;
             color: white;
             text-shadow: 0 0 5px rgba(0,136,255,0.5);
             line-height: 1.2;
             letter-spacing: -0.5px;
-            text-align: left;
+            text-align: right;
         }
         #hits-display {
-            margin-left: 28.25%;
-            width: max-content;
-            text-align: left;
+            width: 100%;
+            text-align: right;
         }
         @media (min-width: 768px) {
             .meta-stack-label { font-size: 10px; }
@@ -910,17 +902,17 @@
         </button>
     </div>
     <div id="settings-overlay" aria-hidden="true">
-        <section id="settings-menu-dialog" class="settings-dialog settings-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-menu-label">
+        <section id="settings-menu-dialog" class="settings-dialog settings-menu-dialog" role="dialog" aria-modal="false" aria-labelledby="settings-menu-label">
             <img src="assets/settings_UI.png" alt="">
             <h2 id="settings-menu-label" class="sr-only">Menu</h2>
             <button id="settings-menu-close" class="settings-hotspot" type="button" aria-label="Close settings menu"></button>
             <button id="settings-open-rarity" class="settings-hotspot" type="button" aria-label="Settings"></button>
         </section>
-        <section id="settings-rarity-dialog" class="settings-dialog settings-rarity-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-rarity-label" hidden>
+        <section id="settings-rarity-dialog" class="settings-dialog settings-rarity-dialog" role="dialog" aria-modal="false" aria-labelledby="settings-rarity-label" hidden>
             <img src="assets/settings.png" alt="">
             <h2 id="settings-rarity-label" class="sr-only">Cutscene skip rarity</h2>
             <label for="cutscene-skip-rarity" class="sr-only">Cutscene skip rarity threshold</label>
-            <input id="cutscene-skip-rarity" type="number" min="0" step="1" value="0" inputmode="numeric">
+            <input id="cutscene-skip-rarity" type="text" value="0" inputmode="numeric" autocomplete="off" spellcheck="false">
             <button id="settings-rarity-close" class="settings-hotspot" type="button" aria-label="Close settings"></button>
         </section>
     </div>
@@ -941,8 +933,8 @@
     <div id="potion-inventory-overlay" aria-hidden="true">
         <div class="inventory-frame potion-inventory-frame" role="dialog" aria-modal="false" aria-label="Potion inventory">
             <img id="potion-inventory-background" src="assets/potion_ui.png" alt="Potion inventory">
-            <button id="potion-gears-tab" class="potion-category-tab" type="button" data-category="gears" aria-label="Gears" aria-pressed="false"></button>
-            <button id="potion-items-tab" class="potion-category-tab" type="button" data-category="items" aria-label="Items" aria-pressed="true"></button>
+            <button id="potion-gears-tab" class="potion-category-tab" type="button" data-category="gears" aria-label="Gears" aria-pressed="true"></button>
+            <button id="potion-items-tab" class="potion-category-tab" type="button" data-category="items" aria-label="Items" aria-pressed="false"></button>
             <img id="plc-equipped-display" src="assets/equipped.png" alt="" aria-hidden="true">
             <button id="plc-gear-item" class="potion-gear-control" type="button" aria-label="Select Pole Light Core Device" aria-pressed="false"></button>
             <button id="plc-gear-slot" class="potion-gear-control" type="button" aria-label="Equip Pole Light Core Device in the dummy's left hand" aria-pressed="false"></button>
@@ -1196,7 +1188,7 @@
             }
         };
         let selectedPotionId = null;
-        let activePotionCategory = 'items';
+        let activePotionCategory = 'gears';
         let selectedGearId = null;
         
         illusionarySFX.preload = 'auto'; bgm.preload = 'auto'; bgm.loop = true;
@@ -1360,6 +1352,7 @@
         });
         potionUseAmount.addEventListener('input', updatePotionInventory);
         potionUseButton.addEventListener('click', useSelectedPotion);
+        potionItemGrid.style.display = activePotionCategory === 'items' ? 'grid' : 'none';
         updatePoleGearInventoryUI();
         updatePotionInventory();
 
@@ -1614,18 +1607,37 @@
         settingsOpenRarityButton.addEventListener('click', () => {
             settingsMenuDialog.hidden = true;
             settingsRarityDialog.hidden = false;
-            cutsceneSkipRarityInput.value = String(cutsceneSkipRarity);
+            cutsceneSkipRarityInput.value = cutsceneSkipRarity.toLocaleString('en-US');
             cutsceneSkipRarityInput.focus();
         });
+
+        function parseCutsceneSkipRarity(value) {
+            const digits = value.replace(/,/g, '').trim();
+            if (digits === '') return 0;
+            if (!/^\d+$/.test(digits)) return null;
+            const parsed = Number(digits);
+            return Number.isSafeInteger(parsed) ? parsed : null;
+        }
+
         cutsceneSkipRarityInput.addEventListener('input', () => {
-            if (cutsceneSkipRarityInput.value === '') {
-                cutsceneSkipRarity = 0;
+            const value = parseCutsceneSkipRarity(cutsceneSkipRarityInput.value);
+            if (value !== null) cutsceneSkipRarity = value;
+        });
+        function formatCutsceneSkipRarityInput() {
+            const value = parseCutsceneSkipRarity(cutsceneSkipRarityInput.value);
+            if (value === null) {
+                cutsceneSkipRarityInput.value = cutsceneSkipRarity.toLocaleString('en-US');
                 return;
             }
-            const value = Number(cutsceneSkipRarityInput.value);
-            if (Number.isFinite(value) && Number.isInteger(value) && value >= 0) {
-                cutsceneSkipRarity = value;
-            }
+            cutsceneSkipRarity = value;
+            cutsceneSkipRarityInput.value = value.toLocaleString('en-US');
+        }
+        cutsceneSkipRarityInput.addEventListener('blur', formatCutsceneSkipRarityInput);
+        cutsceneSkipRarityInput.addEventListener('keydown', event => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            formatCutsceneSkipRarityInput();
+            cutsceneSkipRarityInput.blur();
         });
 
         function skipCutscene() {
@@ -1760,6 +1772,10 @@
             }
         }
 
+        function isCutsceneEnabledForAura(type) {
+            return (type === 'meta' ? META_ODDS : ILLUSIONARY_ODDS) > cutsceneSkipRarity;
+        }
+
         function processAura() {
             // Never interrupt a cutscene that is currently playing.
             if (isCinematicPlaying) return;
@@ -1779,9 +1795,7 @@
             const auraRoll = next.rollNumber;
             const isMeta = (aura === 'meta');
 
-            const cutsceneEnabled = (isMeta ? META_ODDS : ILLUSIONARY_ODDS) > cutsceneSkipRarity;
-
-            if (cutsceneEnabled) {
+            if (isCutsceneEnabledForAura(aura)) {
                 playCutscene(isMeta, auraRoll);
             } else {
                 showRareTitle(aura);
@@ -1916,16 +1930,17 @@
                 const iHits = getHitCount(count, 1/ILLUSIONARY_ODDS);
 
                 let illusionarySerialStart = hits + 1;
+                const metaRollPositions = [];
+                const illusionaryRollPositions = [];
 
                 metaHitsCount += mHits;
                 if (mHits > 0) {
                     const trackedMetaHits = Math.min(mHits, META_AURA_CAP - metaAuraRecords.length);
-                    const metaRollPositions = [];
-                    for (let i = 0; i < trackedMetaHits; i++) {
+                    for (let i = 0; i < mHits; i++) {
                         metaRollPositions.push(rolls + 1 + Math.floor(Math.random() * count));
                     }
                     metaRollPositions.sort((a, b) => a - b);
-                    addMetaAuraRecords(metaRollPositions, autoOpenAuraInventory);
+                    addMetaAuraRecords(metaRollPositions.slice(0, trackedMetaHits), autoOpenAuraInventory);
                 }
 
                 // Generate the roll positions for all illusionary hits in this batch, then
@@ -1934,15 +1949,14 @@
                 // numbers than earlier serials (the out-of-order bug on large roll counts).
                 if (iHits > 0) {
                     addIllusionaryVideoTiles(iHits, autoOpenAuraInventory);
-                    const rollPositions = [];
                     for (let i = 0; i < iHits; i++) {
-                        rollPositions.push(rolls + 1 + Math.floor(Math.random() * count));
+                        illusionaryRollPositions.push(rolls + 1 + Math.floor(Math.random() * count));
                     }
-                    rollPositions.sort((a, b) => a - b);
+                    illusionaryRollPositions.sort((a, b) => a - b);
                     for (let i = 0; i < iHits; i++) {
                         hits++;
                         const serialNumber = illusionarySerialStart + i;
-                        addLogEntry('illusionary', rollPositions[i], serialNumber);
+                        addLogEntry('illusionary', illusionaryRollPositions[i], serialNumber);
                     }
                 }
                 
@@ -1953,10 +1967,10 @@
                 let topAuraRoll = null;
                 if (iHits > 0) {
                     topAura = 'illusionary';
-                    topAuraRoll = rolls - count + Math.floor(Math.random() * count);
+                    topAuraRoll = illusionaryRollPositions[0];
                 } else if (mHits > 0) {
                     topAura = 'meta';
-                    topAuraRoll = rolls - count + Math.floor(Math.random() * count);
+                    topAuraRoll = metaRollPositions[0];
                 }
                 
                 if (topAura) {
@@ -1965,6 +1979,20 @@
                         if (rareTimeout) clearTimeout(rareTimeout);
                         isShowingRare = false;
                     }
+                }
+
+                const cutsceneEvents = [];
+                if (isCutsceneEnabledForAura('meta')) {
+                    metaRollPositions.forEach(rollNumber => cutsceneEvents.push({ type: 'meta', rollNumber }));
+                }
+                if (isCutsceneEnabledForAura('illusionary')) {
+                    illusionaryRollPositions.forEach(rollNumber => cutsceneEvents.push({ type: 'illusionary', rollNumber }));
+                }
+                cutsceneEvents.sort((a, b) => a.rollNumber - b.rollNumber);
+
+                if (cutsceneEvents.length > 0) {
+                    cutsceneEvents.forEach(event => queueAura(event.type, event.rollNumber));
+                } else if (topAura) {
                     queueAura(topAura, topAuraRoll);
                 } else {
                     const flash = document.getElementById('flash');
