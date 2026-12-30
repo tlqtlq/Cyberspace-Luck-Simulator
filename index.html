@@ -598,6 +598,20 @@
             background: #000;
             cursor: pointer;
         }
+        .aura-video-tile.new-aura {
+            animation: aura-new-flash 900ms ease-in-out infinite;
+        }
+        @keyframes aura-new-flash {
+            0%, 100% { filter: brightness(0.78); }
+            50% { filter: brightness(1.08); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .aura-video-tile.new-aura {
+                animation: none;
+                outline: 2px solid rgba(255, 255, 255, 0.75);
+                outline-offset: -2px;
+            }
+        }
         .aura-video-tile:focus-visible {
             outline: 2px solid #fff;
             outline-offset: -2px;
@@ -767,8 +781,8 @@
             transform: translateX(4.1%);
         }
         .hud-meta-title {
-            width: min(14.4vw, 110px);
-            min-width: 46px;
+            width: min(15.2vw, 116px);
+            min-width: 48px;
             transform: translateX(10%);
         }
         .meta-stack {
@@ -1415,6 +1429,7 @@
         function createAuraVideoTile(auraType, auraIndex) {
             const canvas = document.createElement('canvas');
             canvas.className = 'aura-video-tile';
+            canvas.classList.add('new-aura');
             canvas.dataset.auraType = auraType;
             canvas.dataset.auraIndex = String(auraIndex);
             canvas.setAttribute('role', 'button');
@@ -1451,6 +1466,7 @@
             const records = isMeta ? metaAuraRecords : illusionaryAuraRecords;
             const record = records[Number(canvas.dataset.auraIndex)];
             if (!record) return;
+            canvas.classList.remove('new-aura');
             illusionaryVideoGrid.querySelectorAll('.aura-video-tile').forEach(tile => {
                 tile.setAttribute('aria-pressed', String(tile === canvas));
             });
