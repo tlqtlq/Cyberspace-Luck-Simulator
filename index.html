@@ -152,7 +152,7 @@
             align-items: center;
             justify-content: center;
             padding: 4vh 4vw;
-            background: rgba(0, 0, 0, 0.55);
+            background: transparent;
         }
         #settings-overlay.open {
             display: flex;
@@ -585,7 +585,7 @@
         }
         #plc-equipped-display {
             position: absolute;
-            z-index: 3;
+            z-index: 5;
             top: 29.5%;
             left: 20%;
             width: 7%;
@@ -770,6 +770,7 @@
         .hud-illusionary-title {
             width: min(11vw, 84px);
             min-width: 34px;
+            transform: translateX(4.1%);
         }
         .hud-meta-title {
             width: min(14.4vw, 110px);
@@ -791,6 +792,11 @@
             text-shadow: 0 0 5px rgba(0,136,255,0.5);
             line-height: 1.2;
             letter-spacing: -0.5px;
+            text-align: left;
+        }
+        #hits-display {
+            margin-left: 28.25%;
+            width: max-content;
             text-align: left;
         }
         @media (min-width: 768px) {
@@ -1023,7 +1029,7 @@
             <button onclick="resetProgress()" class="px-6 md:px-12 py-2 md:py-3 bg-black/40 border-[1px] border-red-900/50 text-[9px] md:text-[12px] font-bold text-red-900/80 uppercase tracking-widest hover:bg-red-900 hover:text-white transition-colors">RESET</button>
             <div class="font-sans text-[8px] text-white/50 uppercase tracking-widest mt-1">Press R to reset</div>
         </div>
-        <div class="w-fit max-w-full ml-auto border-r-[2px] border-blue-900/40 pr-3 md:pr-4 text-right bg-black/60 backdrop-blur-md py-1 shadow-[0_0_15px_rgba(0,31,94,0.1)]">
+        <div class="w-fit max-w-full ml-auto border-r-[2px] border-blue-900/40 pr-3 md:pr-4 text-left bg-black/60 backdrop-blur-md py-1 shadow-[0_0_15px_rgba(0,31,94,0.1)]">
             <img src="assets/illusionarytitle.png" class="hud-aura-title hud-illusionary-title mb-0.5" alt="Illusionary">
             <div id="hits-display" class="text-lg md:text-3xl font-black text-[#5c52f6] drop-shadow-[0_0_8px_rgba(92,82,246,0.5)] leading-none">0</div>
             <div class="meta-stack">
